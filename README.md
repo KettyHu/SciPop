@@ -20,7 +20,7 @@ SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众
 ```
 courseware ─┐
 photos     ─┼─► media + manifest ─► draft ─► compliance gate ─► tone gate ─► reference gate ─► pack.docx
-video      ─┘                                    73 rules         20 rules        citation check
+video      ─┘                                    75 rules         20 rules        citation check
 ```
 
 **Contents · 目录**
@@ -128,7 +128,7 @@ python cli/scipop.py media --course slides.pdf --course slides.pptx \
 
 # 2. draft the pack against skill/scipop/assets/pack-template.md
 
-# 3. compliance gate, 73 rules
+# 3. compliance gate, 75 rules
 python cli/scipop.py lint -p wechat -f article.md
 python cli/scipop.py lint -p xhs -f notes.md --collection
 
@@ -154,11 +154,11 @@ Flags after the verb are forwarded to the underlying script, so `python cli/scip
 
 All three are standard library only, deterministic, and callable from CI or a shell script.
 
-**Gate 1: compliance** (`check_post.py`, 73 rules). Groups: `TXT` 24, `W` 19, `X` 18, `V` 4, `COL` 3. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
+**Gate 1: compliance** (`check_post.py`, 75 rules). Groups: `TXT` 24, `W` 24, `X` 20, `V` 4, `COL` 3. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. Since 1.3.1 the WeChat article has no abstract block, no student name may appear anywhere (the byline carries a role only), and every section heading starts with `01`/`02`/`03` with a blank line between sections (`W-FMT-001` error, `W-FMT-002` warn). `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
 
 **Gate 2: tone** (`check_tone.py`, 20 rules, `T-001` to `T-020`). It diagnoses and never rewrites. It flags template openers, abstract nouns standing in for content, fake depth, forced uplift, decorative metaphor, paragraphs that all have the same length, and drafts with no factual anchor. Output is a 0–100 human score plus an AI-tell density. A teacher's real rhetorical question is not counted as a template.
 
-**门禁一：合规**（`check_post.py`，73 条）。分组为 `TXT` 24、`W` 19、`X` 18、`V` 4、`COL` 3，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
+**门禁一：合规**（`check_post.py`，75 条）。分组为 `TXT` 24、`W` 24、`X` 20、`V` 4、`COL` 3，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。1.3.1 起公众号不再写摘要、稿件里不出现任何学生姓名（署名只留身份）、每章小标题以 `01`/`02`/`03` 开头并逐章空行（`W-FMT-001` error、`W-FMT-002` warn）。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
 
 **门禁二：人感**（`check_tone.py`，20 条，`T-001`…`T-020`）。只诊断，不改写。它抓模板开场、拿抽象大词充内容、假深刻、强行升华、装饰性比喻、段落长度过于均匀、通篇没有事实锚点。输出是 0–100 的人感分与模板句密度。老师真会用的设问句不算模板。
 
@@ -190,7 +190,7 @@ One thing the tone gate is not: a claim that the text was written without a mode
 
 ## Any science subject · 适用于所有科学学科
 
-The structure comes from the shape of a class, not from biology. Rules were written against courseware, photos, procedures and conclusions, so a physics error analysis and a field survey go through the same 73 checks as a titration.
+The structure comes from the shape of a class, not from biology. Rules were written against courseware, photos, procedures and conclusions, so a physics error analysis and a field survey go through the same 75 checks as a titration.
 
 | Subject · 学科 | Example input · 示例输入 | Works because · 为什么能跑 |
 |---|---|---|

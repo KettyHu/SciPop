@@ -9,7 +9,7 @@ the declaration block at the end.
 Usage
 -----
     python build_article_docx.py -f 公众号-新版.md -o 公众号-新版.docx \
-        --manifest media-新版/media_manifest.json --author "任课教师 示例姓名"
+        --manifest media-新版/media_manifest.json --author "任课教师"
 
 Image slots in the draft:  （图片：图注｜@素材id）
 """
@@ -232,7 +232,7 @@ def main(argv=None) -> int:
     ap.add_argument("-f", "--file", required=True, help="markdown draft")
     ap.add_argument("-o", "--out", required=True, help="output .docx")
     ap.add_argument("--manifest", default=None, help="asset manifest from extract_media.py")
-    ap.add_argument("--author", default="任课教师 示例姓名")
+    ap.add_argument("--author", default="任课教师")
     ap.add_argument("--require-media", action="store_true", help="fail if any slot is unresolved")
     args = ap.parse_args(argv)
 

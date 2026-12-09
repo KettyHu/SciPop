@@ -10,7 +10,7 @@ Usage
 -----
     python build_content_pack.py -f pack.md -o 发布包.docx
     python build_content_pack.py -f pack.md -o 发布包.docx --lint lint.txt
-    python build_content_pack.py -f pack.md -o 发布包.docx --author KettyHu
+    python build_content_pack.py -f pack.md -o 发布包.docx --author "任课教师"
 """
 
 from __future__ import annotations
@@ -536,7 +536,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build science-classroom Word delivery pack from Markdown")
     ap.add_argument("-f", "--file", required=True, help="Markdown pack file")
     ap.add_argument("-o", "--out", required=True, help="output .docx path")
-    ap.add_argument("--author", default="任课教师 示例姓名", help="byline on the cover")
+    ap.add_argument("--author", default="任课教师", help="byline on the cover (role only, no student names)")
     ap.add_argument("--lint", help="optional linter output appended as an appendix")
     ap.add_argument("--manifest", default="media_manifest.json",
                     help="asset manifest from extract_media.py (default: ./media_manifest.json)")

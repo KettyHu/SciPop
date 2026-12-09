@@ -36,7 +36,7 @@ Strong at breadth and discovery. Not their job: owning a vertical end to end. A 
 |---|---|---|---|---|
 | Unit of work · 工作单位 | a sentence or a video | a document | a request | one class: courseware, photos, notes |
 | Fact control · 事实控制 | model memory | source layout | prompt-dependent | courseware-bound; gaps stay empty |
-| Compliance · 合规 | none | none | prompt-dependent | 73 codes, exit codes |
+| Compliance · 合规 | none | none | prompt-dependent | 75 codes, exit codes |
 | Tone · 人感 | model default | n/a | prompt-dependent | 20 codes, 0–100 score |
 | Output · 产物 | post plus images | slides | varies | multi-section DOCX plus manifest |
 | Audit trail · 可追溯 | low | medium | low | manifest, stable codes, selftest |

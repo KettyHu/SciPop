@@ -33,7 +33,7 @@ Rules:
 
 规则：原理段可以为可读性改写，但不能重新推导，不加新数字、不加新机理；`实验总结` 留空占位；要嵌的图写 `（图片：图注｜@id）`，没拍的图写 `（图片：要拍什么）`。
 
-## Stage 3 · Compliance gate (`check_post.py`, 73 rules)
+## Stage 3 · Compliance gate (`check_post.py`, 75 rules)
 
 **In:** `-p wechat|xhs|video|auto`, `-f file|-` or `--title/--body`, `--collection`, `--dir`.
 **Out:** findings with stable codes; exit `0/1/2`.

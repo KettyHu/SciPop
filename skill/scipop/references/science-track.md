@@ -214,7 +214,7 @@ Check the draft and review against these high-frequency pitfalls:
 
 | Gate | Checks | Does not check |
 |---|---|---|
-| `check_post.py` (73 rules) | Can it be published: length, structure, declarations, tags, units, format | Whether the scientific conclusion is correct |
+| `check_post.py` (75 rules) | Can it be published: length, structure, declarations, tags, units, format | Whether the scientific conclusion is correct |
 | `check_tone.py` (20 rules) | Does it read human: clichés, grand words, elevation, even structure | Does not change facts |
 | This track (science) | Source-backed facts, traceable literature, conflicts resolved | Does not replace compliance declarations or the tone gate |
 

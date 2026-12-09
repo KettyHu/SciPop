@@ -6,6 +6,19 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.3.1] — 2026-12-09
+
+### Changed · 变更
+
+- **No more abstract block.** WeChat articles drop the standalone abstract; the share-card text is whatever the platform takes from the opening paragraph. Template, content-pack spec, article flow and checklist no longer ask for one.
+  取消摘要：公众号不再单独写摘要，分享卡片文案由平台截取正文首段；模板、发布包规格、公众号流程与检查表同步删除摘要要求。
+- **No student names anywhere in a draft.** Byline keeps the role only (`作者：任课教师`); body refers to a student as a role or 「一位同学」. `--author` defaults in both builders drop the placeholder name; `W-AUTH-001` and `X-DECL-001` now match a role keyword instead of role-plus-name.
+  稿件不出现任何学生姓名：署名只留身份，正文用身份或「一位同学」指代；两个构建脚本 `--author` 默认值去掉示例姓名，`W-AUTH-001` 与 `X-DECL-001` 改为只认身份关键词。
+- **Numbered section headings.** Every section heading starts with a two-digit number (`01`, `02`, `03`…), sections are separated by a blank line, and greeting/closing stay unnumbered. New rules `W-FMT-001` (missing number, error) and `W-FMT-002` (no blank line before a heading, warn).
+  章节小标题编号：每章以 `01/02/03` 两位编号开头、章与章之间空一行，问好与结语不强制；新增 `W-FMT-001`（缺编号，error）与 `W-FMT-002`（章节前缺空行，warn）。
+- **Gate count 73 → 75.** Compliance groups become `TXT` 24 / `W` 24 / `X` 20 / `V` 4 / `COL` 3; `check_post.py` reports v2.2 and its self-test grows to 8 cases / 33 assertions.
+  门禁条数 73 → 75：合规分组为 `TXT` 24 / `W` 24 / `X` 20 / `V` 4 / `COL` 3，`check_post.py` 报 v2.2，自测扩到 8 用例 33 断言。
+
 ## [1.3.0] — 2026-12-01
 
 ### Added · 新增

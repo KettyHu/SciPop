@@ -34,7 +34,7 @@ SKILL_DIR_ENV = "SCIPOP_HOME"
 
 # command -> script file, one-line purpose
 COMMANDS = {
-    "lint": ("check_post.py", "pre-publish compliance linter (73 rules)"),
+    "lint": ("check_post.py", "pre-publish compliance linter (75 rules)"),
     "tone": ("check_tone.py", "de-AI-tone linter (20 rules, diagnose only)"),
     "refs": ("check_references.py", "reference gate: draft citations vs reference manifest"),
     "pack": ("build_content_pack.py", "Markdown pack -> multi-section DOCX"),

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.1
+SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.2
 ================================================================
 
 《{机构}社媒运营规范》（KettyHu，2026-11-05）的机器执行版。
@@ -15,14 +15,14 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.1
 4. 人类报告与 --json（稳定 schema）双输出，其他 AI 可直接解析 issues[].code。
 5. --fix 只做机械替换（改错也一定是对的），不碰语义。
 
-规则总览（73 条，五组）
+规则总览（75 条，五组）
 -----------------------
   TXT-001…024  通用：空稿/长段/重复句/emoji/感叹号/图片括号/单位/学名/绝对化/
                煽情/医疗功效/商业诱导/外链/声明/强结论/不文明/化学式下标/
                数字单位空格/中英标点/日期格式/图片位过简/引号配对/数据口径
   W-*          公众号：标题长度与风格、正文区间、四段结构、实验章四要素、
-               总结留空、结语、配图数、作者身份、发布配套、转载来源、
-               章节配图、标题关键词
+               总结留空、结语、配图数、作者身份（不写姓名）、发布配套、
+               转载来源、章节配图、标题关键词、章节编号与空行
   X-*          小红书：标题长度与钩子、正文区间、开头钩子、标签 3–6、
                配图 ≤15、互动引导、段落、外链、封面、配图素材、排期同日、
                发布时段、作者身份、标签重复
@@ -67,7 +67,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.1
 --collection 模式按「## 」二级标题切分，每篇用「**标题**：xxx」取标题，
 自动跳过「发布排期建议 / 封面方案 / 说明」这类非笔记章节。
 
-JSON schema（v2.1，给其他 AI / CI 的调用契约）
+JSON schema（v2.2，给其他 AI / CI 的调用契约）
 --------------------------------------------
 单篇：
   { tool, version, platform, source,
@@ -96,7 +96,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Iterable, List, Optional, Tuple
 
-VERSION = "2.1"
+VERSION = "2.2"
 TOOL = "scipop-check-post"
 
 # ---------------------------------------------------------------------------
@@ -190,6 +190,8 @@ _r("W-BODY-003", "wechat", "error", "公众号正文超平台上限", "超过 50
 _r("W-STRUCT-001", "wechat", "error", "缺问好", "开头 200 字内没有问好（哈喽/大家好/同学们好/老师们好）", "按规范加一句像人说话的问好")
 _r("W-STRUCT-002", "wechat", "warn", "缺本期主题句", "找不到「本期主题/今天/主题是」", "第二段一句话交代主题")
 _r("W-STRUCT-003", "wechat", "warn", "章节过少", "小标题少于 3 个，不符合「分章节讲解」", "按课件脉络拆 03–06 章")
+_r("W-FMT-001", "wechat", "error", "章节小标题缺编号", "小标题未以 01/02/03 这类两位编号开头（问好与结语除外）", "改成「## 01 章名」，编号连续")
+_r("W-FMT-002", "wechat", "warn", "章节之间缺空行", "小标题上一行不是空行，章节挤在一起", "每章前留一个空行，章节之间空开")
 _r("W-EXP-001", "wechat", "error", "缺实验/活动章", "未找到实验或活动专章（规范要求单独成章）", "新增一章：步骤→规范→成果→总结")
 _r("W-EXP-002", "wechat", "warn", "实验章缺步骤", "实验章未出现「步骤/操作/流程」", "按 试剂-浓度-温度-时间-现象 逐项列")
 _r("W-EXP-003", "wechat", "warn", "实验章缺安全规范", "未出现「注意/安全/防护/废液」", "补安全与注意事项")
@@ -198,7 +200,7 @@ _r("W-SUM-001", "wechat", "warn", "缺总结留空位", "未出现「此处留�
 _r("W-SUM-002", "wechat", "warn", "总结被代写", "「实验总结」之后出现大段正文", "只留占位，不代写分析")
 _r("W-END-001", "wechat", "warn", "缺结语", "结尾没有「下次/再见/下期/期待」", "补结语 + 下期预告")
 _r("W-IMG-001", "wechat", "warn", "配图位偏少", "图片位少于 4 处", "成果展示处多放图")
-_r("W-AUTH-001", "wechat", "warn", "缺作者身份", "未写明「{机构}负责人/导师/成员 + 姓名」", "文末加一行作者身份")
+_r("W-AUTH-001", "wechat", "warn", "缺作者身份", "未写明作者身份（负责人/任课教师/助教/导师/成员）；按规范不写任何学生姓名", "文末加一行身份，不带姓名")
 
 # --- 小红书 -----------------------------------------------------------------
 
@@ -249,7 +251,7 @@ _r("X-COVER-002", "xiaohongshu", "info", "缺封面建议", "没有写明用哪�
 _r("X-IMG-002", "xiaohongshu", "warn", "配图建议含文字型素材", "配图里出现「文字/海报/截图含字」类描述", "优先用不带文字的实拍或素材图")
 _r("X-SCHED-001", "xiaohongshu", "error", "排期同日多条", "排期表里同一天安排了两条以上（规范：每天 1 条、一天不超过 2 条）", "拆到不同日期，间隔均匀")
 _r("X-SCHED-002", "xiaohongshu", "warn", "发布时段不在黄金窗口", "时间不在 19:00–23:00 或 8:00–9:30", "改到黄金时段，或用定时发布")
-_r("X-DECL-001", "xiaohongshu", "warn", "缺作者身份行", "没有「任课教师/助教/学生作者 + 姓名」", "正文末尾加一行作者身份")
+_r("X-DECL-001", "xiaohongshu", "warn", "缺作者身份行", "没有「任课教师/助教/学生作者/负责人」这类身份行（不写姓名）", "正文末尾加一行作者身份，不带姓名")
 _r("X-TAG-003", "xiaohongshu", "info", "标签重复", "同一个标签出现两次以上", "去重，保留最相关的 3–6 个")
 _r("V-COVER-001", "video", "info", "缺封面处理说明", "没有写封面用哪一帧/是否截帧", "封面用清晰第一帧，模糊则截取清晰帧")
 
@@ -474,6 +476,28 @@ def sections_of(text: str) -> List[str]:
         if re.match(r"^(第[一二三四五六七八九十]+|[一二三四五六七八九十]+、)", s) and count_len(s) <= 30:
             found.append(s)
     return found
+
+
+def heading_format_issues(text: str) -> List[tuple]:
+    """公众号章节排版：小标题必须带 01/02 这类两位编号，且每章前留一个空行。
+
+    问好、结语属于固定段落，不要求编号；返回 [(kind, 标题)] 供报错使用。
+    """
+    issues = []
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        s = line.strip()
+        m = MD_HEADING_RE.match(s)
+        if not m or len(m.group(1)) < 2:
+            continue
+        name = m.group(2).strip()
+        if re.match(r"^(问好|结语|尾声|写在最后)", name):
+            continue
+        if not re.match(r"^0\d", name):
+            issues.append(("no_number", name))
+        if i > 0 and lines[i - 1].strip():
+            issues.append(("no_blank", name))
+    return issues
 
 
 def find_any(text: str, words: Iterable[str]) -> bool:
@@ -749,7 +773,8 @@ def check_common(report: Report, title: str, body: str, plain: str, platform: st
         add(report, "TXT-024")
 
 
-def check_wechat(report: Report, title: str, body: str, plain: str) -> None:
+def check_wechat(report: Report, title: str, body: str, plain: str,
+                 fmt_issues: Iterable[tuple] = ()) -> None:
     lim = LIMITS["wechat"]
     tl = count_len(title)
 
@@ -778,6 +803,9 @@ def check_wechat(report: Report, title: str, body: str, plain: str) -> None:
     secs = sections_of(body)
     if len(secs) < 3:
         add(report, "W-STRUCT-003", f"识别到 {len(secs)} 个")
+
+    for kind, name in fmt_issues:
+        add(report, "W-FMT-001" if kind == "no_number" else "W-FMT-002", name[:30])
 
     if not find_any(plain, ["实验", "活动", "实操", "动手"]):
         add(report, "W-EXP-001")
@@ -812,7 +840,7 @@ def check_wechat(report: Report, title: str, body: str, plain: str) -> None:
     if imgs < 4:
         add(report, "W-IMG-001", f"{imgs} 处")
 
-    if not re.search(r"(负责人|导师|成员)[^\n]{0,10}[\u4e00-\u9fff]{2,4}", plain):
+    if not re.search(r"(负责人|导师|成员|任课教师|教师|讲师|助教|作者)", plain):
         add(report, "W-AUTH-001")
 
     # --- v2.1 公众号补充 ---
@@ -904,8 +932,7 @@ def check_xhs(report: Report, title: str, body: str, plain: str,
         if bad:
             add(report, "X-SCHED-002", "、".join(bad[:3]))
 
-    if not re.search(r"(任课教师|教师|讲师|助教|学生作者|作者|负责人|导师|成员)[^\n]{0,12}([\u4e00-\u9fff]{2,4}|〔[^〕]{1,8}〕)", plain) and not re.search(
-            r"(负责人|导师|成员)[^\n]{0,8}[\u4e00-\u9fff]{2,4}", plain):
+    if not re.search(r"(任课教师|教师|讲师|助教|学生作者|作者|负责人|导师|成员)", plain):
         add(report, "X-DECL-001")
 
     tags = TAG_RE.findall(body)
@@ -955,7 +982,7 @@ def check_text(raw: str, platform: str, source: str = "<stdin>",
     meta = extract_meta(plain)
     check_common(report, t, plain, counted, platform)
     if platform == "wechat":
-        check_wechat(report, t, plain, counted)
+        check_wechat(report, t, plain, counted, heading_format_issues(b))
     elif platform == "xiaohongshu":
         check_xhs(report, t, plain, counted, meta)
     elif platform == "video":
@@ -1070,7 +1097,7 @@ def fmt_multi(reports: List[Report], extra: List[Issue], strict: bool) -> str:
 
 def footer_block() -> str:
     return (
-        "作者：{机构}负责人 〔姓名〕\n"
+        "作者：{机构}负责人（不写姓名）\n"
         "原创声明：本文为 {机构}原创内容，转载请注明出处。\n"
         "素材说明：部分素材来源于网络，侵权必删；课程课件为团队内部资料，禁止外传、禁止盗用；部分素材/文字由 AI 生成。\n"
         "活动说明：本分享旨在促进同学们对〔主题〕的了解，旨在教育交流；本团队无任何商业联系与商业来往。\n"
@@ -1195,7 +1222,7 @@ def cmd_selftest() -> int:
 
 好啦，就到这里，期待下次课堂。下次见！
 
-作者：任课教师 示例姓名
+作者：任课教师
 原创声明：本文为 {机构}原创内容。
 素材说明：部分素材来源于网络，侵权必删；课程课件为团队内部资料，禁止外传、禁止盗用；部分素材/文字由 AI 生成。
 活动说明：本分享旨在促进同学们对鲁米诺反应的了解，旨在教育交流；本团队无任何商业联系与商业来往。
@@ -1209,14 +1236,24 @@ def cmd_selftest() -> int:
 
 第一步碱化去质子，第二步氧化成重氮醌，第三步生成环状过氧化物，第四步脱氮放出激发态，425 nm 蓝光。
 
-你猜它能不能检出被洗过的血迹？评论区说说～
+你猜它能不能检出被洗过的血迹？评论区说说你的判断～
 
 #科普 #化学 #鲁米诺 #冷知识
 
-作者：任课教师 示例姓名
+作者：任课教师
 原创声明：本文为 {机构}原创内容。
 素材说明：部分素材来源于网络，侵权必删；课程课件为团队内部资料，禁止外传。
 活动说明：旨在教育交流，本团队无任何商业联系与商业来往。
+"""
+
+    fmt_bad = """# 测试章节格式
+
+哈喽大家好，本期主题：章节格式。
+
+## 发光溯源
+正文一段。
+## 02 实验实操
+步骤：略。
 """
 
     bad_xhs = "# 这是一个超过二十个字的小红书标题用来测试长度限制是否生效\n\n" + "正文内容很长。" * 300
@@ -1241,7 +1278,10 @@ def cmd_selftest() -> int:
         ("sched_ok", "xiaohongshu", sched_ok, "PASS",
          {"X-SCHED-001": False, "X-SCHED-002": False, "X-COVER-001": False}),
         ("ok_wechat", "wechat", ok_wechat, "WARN",
-         {"W-TITLE-001": False, "W-EXP-001": False, "W-STRUCT-001": False, "W-BODY-001": True}),
+         {"W-TITLE-001": False, "W-EXP-001": False, "W-STRUCT-001": False, "W-BODY-001": True,
+          "W-FMT-001": False, "W-FMT-002": False}),
+        ("fmt_bad", "wechat", fmt_bad, "FAIL",
+         {"W-FMT-001": True, "W-FMT-002": True}),
         ("bad_wechat", "wechat", bad_wechat, "FAIL",
          {"W-TITLE-001": True, "W-STRUCT-001": True, "TXT-011": True}),
         ("ok_xhs", "xiaohongshu", ok_xhs, "PASS",
