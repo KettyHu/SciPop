@@ -75,6 +75,18 @@ Rules:
 正文 `[R#]` 都能解析到行；每行有论文、链接、原文相符句、社媒语句、状态；`unverified` / `conflict` 未处置报 error，`partial` 提示口径不得超出文献支持；文献必须来自真实 PubMed 检索或一手课件 / 教材来源，禁止编造标题、链接、标识符或引文；发布前作者逐条点开链接逐字核对，再勾原创声明。
 先备脚手架再询问作者是否开启 PubMed 检索；拒绝或连接器不可用留 `unverified` 走手动自查。存疑事实进作者待确认清单；检查器不改写事实层。类比 / 概念讲解句过四问（`concept-analogy-map.md`）；配图按 `science-track.md` §9 图片准确性清单核对。
 
+## Stage 5b · Image provenance gate (`check_media.py`, 6 rules)
+
+**In:** `media/media_manifest.json`.
+**Out:** verdict; `MED-*` findings, exit 0/1.
+
+- Allowed origins: `course`, `photo`, `video_frame`, `screenshot`, `diagram`, and `ai` as a labelled exception.
+- An AI image fails unless it carries `ai_model` and a caption containing "AI 生成"; `--no-ai` turns any AI image into an error.
+- `--backfill` fills `origin` from `kind` on older manifests. The checker never looks at pixels and never edits the draft — it only reads the manifest, so the claim stays auditable.
+
+**输入**：`media/media_manifest.json`；**输出**：`MED-*` 结论，退出码 0/1。
+允许的来源只有 `course`（课件）、`photo`（实拍）、`video_frame`（视频帧）、`screenshot`（截图）、`diagram`（自绘），`ai` 是必须署名的例外：没写 `ai_model`、图注没有「AI 生成」即失败，`--no-ai` 下出现任何 AI 图直接拦。旧清单用 `--backfill` 按 `kind` 补 `origin`。检查器不看像素、不改稿子，只读清单，结论可复核。
+
 ## Stage 6 · Build (`build_content_pack.py` / `build_article_docx.py`)
 
 **In:** `pack.md` or `article.md`, plus optional `--manifest`, `--require-media`, `--lint`, `--author`.

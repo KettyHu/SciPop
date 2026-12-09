@@ -11,7 +11,7 @@ SciPop takes those files and produces a checked publishing pack: one WeChat arti
 
 一节科学课里本来就有可以写的东西：成功了的演示、失败了两次的滴定、下雨的野外考察、吵起来的文献讨论。它们很少被写出来，因为手头的材料是 40 页课件、60 张手机照片和一段没人有空剪的视频。
 
-SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众号长文、二到四篇小红书笔记（含图文位与图片提示词）、排期、记录每张图出处的素材清单，以及三道规则引擎给出的结论。三个引擎都是纯标准库 Python，都返回退出码，同一份稿子永远得到同一个判定。
+SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众号长文、二到四篇小红书笔记（含图文位与图片清单）、排期、记录每张图出处的素材清单，以及四道规则引擎给出的结论。四个引擎都是纯标准库 Python，都返回退出码，同一份稿子永远得到同一个判定。
 
 **Site · 介绍页：** <https://kettyhu.github.io/SciPop/> — 页面上的版本号、规则条数与命令都取自仓库里的脚本。The page is a static site under `site/`, served by GitHub Pages.
 
@@ -28,7 +28,7 @@ video      ─┘                                    75 rules         22 rules  
 - [Who this is for · 适用对象](#who-this-is-for--适用对象)
 - [What one run gives you · 一次运行得到什么](#what-one-run-gives-you--一次运行得到什么)
 - [Two ways to run it · 两种用法](#two-ways-to-run-it--两种用法)
-- [The three gates · 三道门禁](#the-three-gates--三道门禁)
+- [The gates · 门禁](#the-gates--门禁)
 - [Any science subject · 适用于所有科学学科](#any-science-subject--适用于所有科学学科)
 - [How it differs · 与同类项目的差别](#how-it-differs--与同类项目的差别)
 - [What it refuses to do · 它拒绝做的事](#what-it-refuses-to-do--它拒绝做的事)
@@ -67,10 +67,10 @@ One Word file, not a chat log:
 |---|---|---|
 | 1 | WeChat article · 公众号长文 | title options under 64 characters, abstract, five-part body with inline `（图片：…）` slots, image-slot table, author line, declaration block, publishing checklist |
 | 2 | Xiaohongshu pack · 小红书笔记包 | 2–4 standalone notes: recommended title plus 8 style variants under 20 characters, body 200–800 characters, cover direction, image order, 3–6 topic tags, author and declarations |
-| 3 | Image prompts · 图片提示词 | for each cover and key figure: how to shoot it for real, plus a generation prompt with subject, framing, light, palette, ratio, no text |
+| 3 | Image list · 图片清单 | for each cover and key figure: how to shoot it for real first, then a capture/diagram fallback; an AI prompt only as the last resort, with the model named in the caption |
 | 4 | Schedule · 排期 | date, platform, piece, time, note. One piece a day, not everything on the same evening |
-| 5 | Gate report · 门禁报告 | compliance verdict and tone verdict, with rule codes, evidence and suggested fixes |
-| 6 | Manifest · 素材清单 | every embedded figure traced to its source ID: `p001-1`, `ph-02`, `vd-01f1` |
+| 5 | Gate report · 门禁报告 | compliance, tone and image-provenance verdicts, with rule codes, evidence and suggested fixes |
+| 6 | Manifest · 素材清单 | every embedded figure traced to its source ID and origin (`course` / `photo` / `video_frame` / `screenshot` / `diagram` / `ai`): `p001-1`, `ph-02`, `vd-01f1` |
 
 The manifest is the part that matters three months later. When someone asks where a diagram came from, the answer is a page number in a deck, not a guess.
 
@@ -150,7 +150,7 @@ Flags after the verb are forwarded to the underlying script, so `python cli/scip
 
 ---
 
-## The three gates · 三道门禁
+## The gates · 门禁
 
 All three are standard library only, deterministic, and callable from CI or a shell script.
 
@@ -165,6 +165,10 @@ All three are standard library only, deterministic, and callable from CI or a sh
 **Gate 3: references** (`check_references.py`; workbook by `build_reference_excel.py`). For drafts carrying scientific claims, it checks that every in-text `[R#]` resolves to a reference row, each row has paper, source link, original matching sentence and social-media claim, and no `unverified` / `conflict` row ships unresolved. Literature comes from a real PubMed MCP search or a first-hand courseware / textbook source; titles, links, identifiers and quotes are never fabricated. The pack ships a `reference-{topic}.xlsx`, and the author must reopen each source link and match it against the draft word by word before ticking originality.
 
 **门禁三：文献**（`check_references.py`；对照表由 `build_reference_excel.py` 生成）。含科学主张的稿件，正文 `[R#]` 都能解析到清单行；每行有论文、原文链接、原文相符句与社媒语句；`unverified` / `conflict` 未处置不能发布。文献必须来自真实 PubMed 检索或一手课件 / 教材来源，标题、链接、标识符、引文一律不得编造。随包交 `reference-{主题}.xlsx`；发布前作者逐条点开链接，与稿件逐字核对一致，再勾原创声明。
+
+**Gate 4: images** (`check_media.py`, 6 rules, `MED-001`…`MED-006`). Published images are real photos, courseware captures, video frames or own diagrams; an AI-generated image is an exception that must carry the model name in its caption ("AI 生成：<model>") and in the manifest's `ai_model`. `--no-ai` forbids AI images outright, `--backfill` fills `origin` on older manifests. The checker reads only the manifest, never the pixels.
+
+**门禁四：图片**（`check_media.py`，6 条，`MED-001`…`MED-006`）。发布用图只收课堂实拍、课件/教材截图、视频帧、自绘示意；AI 生成图是例外，必须同时满足图注写「AI 生成：{模型名}」、manifest 里 `ai_model` 写同一个模型，且不拿它当封面。`--no-ai` 严格模式直接禁 AI 图，`--backfill` 给旧清单按 `kind` 补 `origin`。检查器只读清单，不碰图片本身。
 
 A run on a real draft looks like this:
 
@@ -182,7 +186,7 @@ Order matters. Tone rewriting runs after compliance, because rewriting for style
 
 One thing the tone gate is not: a claim that the text was written without a model. It exists so a reader can get through the paragraph without tripping over stock phrasing, four-item lists and a closing uplift. Every draft in this repository is still AI-drafted and labelled that way further down.
 
-顺序是有原因的。去 AI 味放在合规之后，因为「为了不像模板」而改写时，最先丢的往往是声明、作者身份和图片位。改写完再跑一遍三道门禁。打包时，manifest 里查不到的图直接报错，而不是留一个空位。
+顺序是有原因的。去 AI 味放在合规之后，因为「为了不像模板」而改写时，最先丢的往往是声明、作者身份和图片位。改写完再跑一遍门禁。打包时，manifest 里查不到的图直接报错，而不是留一个空位。
 
 顺带说清一件容易被误读的事：这条门禁不是为了证明「不是 AI 写的」，它只为可读性——把套话、堆叠的破折号、每段一样长这些读着累的东西拿掉。本仓库的稿子仍然由 AI 起草，并且在下文明确标注。
 

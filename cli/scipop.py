@@ -41,6 +41,7 @@ COMMANDS = {
     "article": ("build_article_docx.py", "single WeChat article -> DOCX with figures"),
     "notes": ("build_xhs_notes.py", "Xiaohongshu notes -> one folder per note (DOCX + images)"),
     "media": ("extract_media.py", "courseware pages / photos / video frames -> media/ + manifest"),
+    "imagecheck": ("check_media.py", "media provenance gate: AI images must be labelled (6 rules)"),
 }
 
 DEMO_MD = """# 光合作用这一节课，我们关灯十分钟
@@ -61,7 +62,7 @@ DEMO_MD = """# 光合作用这一节课，我们关灯十分钟
 
 作者：任课教师
 原创声明：本文为课程团队原创内容，转载请注明出处。
-素材说明：部分素材来源于网络，侵权必删；课程课件为团队内部资料，禁止外传、禁止盗用；部分素材/文字由 AI 生成。
+素材说明：图片均为课堂实拍与课件截图，未使用 AI 生成图片；课程课件为团队内部资料，禁止外传、禁止盗用。
 """
 
 

@@ -2,7 +2,7 @@
 name: scipop
 metadata:
   display_name: "SciPop 科学课堂内容引擎"
-description: 把任意科学学科（生物 / 化学 / 物理 / 地理 / 天文 / 环境 / 医学 / 工程等）的课件、实验照片、课堂录像、教研会议记录，一次生成「公众号长文 + 小红书笔记包 + 图片提示词 + 发布排期 + 双自检」的 Word 发布包；并从 PDF/PPTX 逐页抽图、把照片与视频帧落到「（图片：…）」位置直接嵌进 Word。内置两道机器门禁：合规 75 条（check_post.py）＋去 AI 味 21 条（check_tone.py，含伪诗意空镜句 T-021），只删空话、不重写句子、不动科学事实。小红书每条笔记单独一份 Word，配一个放齐该篇文字与该篇全部配图的文件夹；所有交付物一律 .docx，不交 Markdown。内容按双轨分流：科学轨（生物/化学/医学方向）做多轮概念检测、PubMed 文献核对并随包交付 reference Excel，发布前强制逐条核对原文与稿件一致；文学轨专注语言流畅性与诗意表达。课堂录像可按短视频流水线粗剪成竖屏短片（模板卡点、授权曲库、每条 BGM 不同）。也用于单平台改写、只起标题、发布前双检、把一节课整理成可复用的教学记录。触发词：社媒创作、做一期内容、出推文、公众号/微信推文/群发/长文、小红书/笔记/笔记包/起个标题/拆小红书、封面/标签/图片提示词、课件抽图/配图/素材对应、课堂记录/教研记录/会议记录转内容、能不能发/过一下规范、去AI味/太像AI/太空泛/不像老师写的、文献核对/reference/引用核对、短视频/剪短片/卡点/BGM、文学/诗意/文风。规范原文提示词已内嵌，直接执行、不要求粘贴；要 Word 交付用 build_content_pack.py，单篇公众号用 build_article_docx.py，小红书分篇用 build_xhs_notes.py，命令行统一入口见仓库根目录 cli/scipop.py。
+description: 把任意科学学科（生物 / 化学 / 物理 / 地理 / 天文 / 环境 / 医学 / 工程等）的课件、实验照片、课堂录像、教研会议记录，一次生成「公众号长文 + 小红书笔记包 + 图片清单 + 发布排期 + 三重自检」的 Word 发布包；并从 PDF/PPTX 逐页抽图、把照片与视频帧落到「（图片：…）」位置直接嵌进 Word。内置两道机器门禁：合规 75 条（check_post.py）＋去 AI 味 21 条（check_tone.py，含伪诗意空镜句 T-021），只删空话、不重写句子、不动科学事实。小红书每条笔记单独一份 Word，配一个放齐该篇文字与该篇全部配图的文件夹；所有交付物一律 .docx，不交 Markdown。内容按双轨分流：科学轨（生物/化学/医学方向）做多轮概念检测、PubMed 文献核对并随包交付 reference Excel，发布前强制逐条核对原文与稿件一致；文学轨专注语言流畅性与诗意表达。课堂录像可按短视频流水线粗剪成竖屏短片（模板卡点、授权曲库、每条 BGM 不同）。也用于单平台改写、只起标题、发布前双检、把一节课整理成可复用的教学记录。触发词：社媒创作、做一期内容、出推文、公众号/微信推文/群发/长文、小红书/笔记/笔记包/起个标题/拆小红书、封面/标签/图片提示词、课件抽图/配图/素材对应、课堂记录/教研记录/会议记录转内容、能不能发/过一下规范、去AI味/太像AI/太空泛/不像老师写的、文献核对/reference/引用核对、短视频/剪短片/卡点/BGM、文学/诗意/文风。规范原文提示词已内嵌，直接执行、不要求粘贴；要 Word 交付用 build_content_pack.py，单篇公众号用 build_article_docx.py，小红书分篇用 build_xhs_notes.py，命令行统一入口见仓库根目录 cli/scipop.py。
 ---
 
 # SciPop 科学课堂内容引擎
@@ -58,6 +58,7 @@ Chinese output is the default because the target formats are Chinese-language. T
 | 内容形态 | 图文/视频，避免长文 | 长文章，可开群发通知 |
 | 结构 | 钩子开头 + 干货分点 + 互动结尾 | 五段式（见下） |
 | 配图 | 少文字素材、课堂实拍，不宜 15 张以上 | 实验成果多图，正文标「（图片）」 |
+| 图片素材 | **只收课堂实拍、课件/教材/文献截图、自绘示意**；AI 生成图默认不用，确需时图注写「AI 生成：模型名」+ manifest `ai_model`，不拿它当封面 | 同左 |
 | emoji | 正文 2–5 个，一处最多一个，只放语义相关的；不连串、不每段都撒 | 正文 0–2 个（如 ⚠️ 提示安全），不在标题与章节号处放 |
 | 原创声明 | 正文只写身份（不写姓名）+ 发布时勾原创 | 发布时勾原创，首次漏勾不可补 |
 | 摘要 | 不写 | **取消**：不再单独成段，分享卡片由平台截取正文首段 |
@@ -78,9 +79,9 @@ Chinese output is the default because the target formats are Chinese-language. T
 |---|---|
 | 一、公众号发布包 | 标题备选 ≤64 字、五段式正文（含「（图片：…）」、章节小标题 `01/02/03` 编号并逐章空行）、图片位清单表、作者与声明块（只写身份）、发布配套；**不写摘要** |
 | 二、小红书笔记包 | 2–4 条，**每条单独一份 .docx + 一个文件夹**：文件夹内放该篇 docx 与 `配图/`（该篇用到的全部图片，按出现顺序编号）。每条内容：推荐标题 + 8 风格标题表（≤20 字）+ 推荐理由 + 正文 200–800 字 + 封面 + 配图顺序 + 标签 3–6 + 作者与声明 + 建议发布 |
-| 三、图片提示词 | 每条笔记封面 / 公众号重点配图：实拍怎么拍 + AI 生成提示词（主体、构图、光线、色调、比例、无文字） |
+| 三、图片清单 | 每条笔记封面 / 公众号重点配图：**实拍怎么拍**（优先）+ 截图/自绘说明；确需 AI 生成时给提示词，并在图注标「AI 生成：模型名」 |
 | 四、发布排期 | 日期 / 平台 / 内容 / 时间 / 备注，小红书每天 1 条、间隔均匀、19:00–23:00 或 8:00–9:30 |
-| 五、合规与人感自检 | 合规（`check_post.py`）＋人感（`check_tone.py`）两条命令与结果、未解决项、人工确认项 |
+| 五、合规、人感与素材自检 | 合规（`check_post.py`）＋人感（`check_tone.py`）＋素材来源（`check_media.py`）三条命令与结果、未解决项、人工确认项 |
 | 六、文献对照清单（含科学主张时必交） | `reference-{主题}.xlsx`：匹配论文、原文链接、原文相符语句、对应社媒语句、核对状态；正文挂 `[R#]` 编号；附发布前核对提醒 |
 
 构建方式（源稿按 `assets/pack-template.md` 写；下文命令用 `python`，macOS/Linux 上写作 `python3`，同一套脚本）：
@@ -107,7 +108,7 @@ python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
     配图/…
 ```
 
-完整字段、字数红线、图片提示词写法、Markdown 解析规则见 `references/content-pack.md`。error 必须为 0 才能交付；`warn` 逐条判断并说明保留原因。
+完整字段、字数红线、图片清单写法、Markdown 解析规则见 `references/content-pack.md`。error 必须为 0 才能交付；`warn` 逐条判断并说明保留原因。
 
 ## 素材自动落地：抽图 → 配位 → 嵌图
 
@@ -179,7 +180,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 6. **去 AI 味**：写第一稿时就把 `references/human-signal.md` 的「生成前置 9 条」当指令（第一人称、短句、每段一个新事实、emoji 按语义少量），成稿后只做减法：删套话、删 T-021 伪诗意空镜句、删无信息段。跑 `python scripts/check_tone.py -p <平台> -f 成稿.md`，error 必须 0、T-021 清零，其余 warn 逐条判断并记录保留理由。不重写句子，不动事实、数字、术语、图片位、声明、留空总结。
 7. **过合规**：套 `references/compliance.md` 的声明模板，逐项过 `references/checklist.md`。
 7b. **文献核对（科学轨，含科学主张时必做）**：按 `references/science-track.md` 做四轮概念检测；先完成主张抽取、缺参考标记与候选方向脚手架，再**询问作者是否开启 PubMed 检索**——同意且连接器可用才走 MCP 检索匹配；拒绝或连接器不可用则留 `unverified` 走手动自查。落 `references.json`，跑 `python scripts/check_references.py -f 成稿.md -r references.json`；用 `build_reference_excel.py` 出 reference Excel。存疑表述进「作者待确认清单」，技能侧不改写事实层；类比 / 概念讲解句按 `references/concept-analogy-map.md` 过四问，配图按图片准确性清单核对。**发布前必须提醒作者**：逐条点开链接，把原文相符句与社媒语句逐字核对一致，再勾原创声明。文学性表达走 `references/literature-track.md`。
-8. **机器双检**（合规 `check_post.py` v2.2：纯标准库、**75 条规则**、退出码 0/1/2、支持 --fix；人感 `check_tone.py` v1.2：**22 条规则**）：
+8. **机器三检**（合规 `check_post.py` v2.2：纯标准库、**75 条规则**、退出码 0/1/2、支持 --fix；人感 `check_tone.py` v1.2：**22 条规则**；素材 `check_media.py` v1.0：**6 条规则**，查 AI 图是否标注）：
 
    ```bash
    # 单篇：公众号
@@ -199,6 +200,11 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
    # 人感：单篇 / 一批（自带 22 条 T-* 规则）
    python scripts/check_tone.py -p wechat -f 推文.md
    python scripts/check_tone.py -p xhs --dir ./小红书图文-文案 --strict
+
+   # 素材来源：AI 图必须标注；--no-ai 严格禁 AI
+   python scripts/check_media.py -m media/media_manifest.json
+   python scripts/check_media.py -m media/media_manifest.json --no-ai
+   python scripts/check_media.py -m media/media_manifest.json --backfill  # 旧清单按 kind 补 origin
    ```
 
    其他可用参数：`--platform`（含中文别名）、`--file`/`-`（stdin）、`--title`/`--body`、`--collection`、`--dir`、`--json`、`--strict`、`--quiet`、`--suggest-footer`、`--fix`/`--out`、`--report`、`--ignore CODE`、`--list-rules`、`--explain CODE`、`--selftest`（8 用例 33 断言）。完整调用契约见 `references/check-post-api.md`；人感脚本参数与 JSON schema 见 `references/human-signal.md`。
@@ -233,7 +239,8 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 
 ## 参考文件
 
-- `references/content-pack.md`：Word 发布包规格（七块结构、字数红线、图片提示词写法、构建命令、Markdown 解析规则）。
+- `references/content-pack.md`：Word 发布包规格（七块结构、字数红线、图片清单写法、构建命令、Markdown 解析规则）。
+- `scripts/check_media.py`：素材来源门禁 v1.0，**6 条规则**（MED-001…006），查 AI 图是否写模型、图注是否标「AI 生成」、`origin` 是否合法；`--no-ai` 严格禁 AI，`--backfill` 按 `kind` 给旧清单补 `origin`；只读 manifest，不碰图片。
 - `references/media-pipeline.md`：素材流水线（PDF/PPTX 抽图、照片转正去重、视频抽帧、按位配图、嵌图规则与版权自检）。
 - `references/human-signal.md`：**去 AI 味内嵌版 v2**（口语化前置 8 条、事后三种删除、伪诗意空镜句清单、平台口径、误判豁免、准出四条）。
 - `assets/pack-template.md`：发布包源稿模板，直接复制填空。
@@ -259,6 +266,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 
 ## 变更记录
 
+- **2026-12-09（SciPop 1.3.4 · 图片不用 AI 生成的）**：发布用图改为「真实素材默认、AI 图例外且必须署名」。① 新增 `scripts/check_media.py`（v1.0，6 条 MED 规则）：`origin=ai` 必须写 `ai_model`、图注必须含「AI 生成」、`origin` 只认 `course/photo/video_frame/screenshot/diagram/ai`；旧清单缺字段给 warn 并提供 `--backfill` 按 `kind` 补齐；`--no-ai` 严格模式下任何 AI 图直接失败；自测 11 条断言。② `extract_media.py` 起写入 `origin`，新清单天生可查。③ 文档：`media-pipeline.md` 新增「图片来源口径」，`pack-template.md` 素材说明改为「未使用 AI 生成图片，如有则图注注明」、第三块从「图片提示词」改为「图片清单（先拍，拍不到才考虑生成）」，`checklist.md`、`xiaohongshu.md`、`content-pack.md`（交付四件事→五件事）同步；README／site／docs／CLI 加 `media` 动词。
 - **2026-12-09（SciPop 1.3.3 · emoji 善用）**：① `check_tone.py` v1.2、**22 条**——T-020 改名「符号堆砌」（只抓每 200 字 >3 个），新增 T-022（info）「小红书正文 ≥100 字且 emoji 0 个」，只提示不拦截；自测 18 条断言。② 口径：小红书正文 2–5 个、标题 ≤1 个，公众号正文 0–2 个、标题不用；一处最多一个，放分点开头／注意项／互动句，禁止连串与无关装饰符号。③ `human-signal.md` 生成前置扩到 9 条（含英文摘要同步）、`xiaohongshu.md`、`checklist.md`、本文件硬约束表与流程同步；README／site／docs／CLI 的条数由 21 改 22。
 - **2026-12-09（SciPop 1.3.2 · 分篇 Word + 配图文件夹 + 去 AI 味降级）**：① **小红书每条笔记一份 .docx**——新增 `scripts/build_xhs_notes.py`，合集 md 按「## 」切分，每条笔记一个文件夹（该篇 docx + `配图/` 全部配图，按出现顺序编号，`--require-media` 缺图即失败）；② **交付不再给 Markdown**，md 只作本地构建源，交付只给 .docx / .xlsx / 图片文件夹；③ **去 AI 味换路线**——`references/human-signal.md` 改 v2：口语化前置到生成指令、成稿只做三种删除、明确禁止重写句子/加比喻/加金句，科学表述以课件为准；`check_tone.py` 升 v1.1，新增 `T-021` 伪诗意空镜句（就直接放在这里 / 一节课告诉你 / 故事从这里开始 / 答案藏在…里，warn），规则 20 → 21，人感分退出准出门槛，自测 15 条断言全过；④ SKILL 的硬约束表、默认交付、构建命令、生成流程第 6/8/9/10 步、参考文件同步改写。
 

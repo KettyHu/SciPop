@@ -28,12 +28,12 @@
 2. **目录**：五个部分。
 3. **一、公众号发布包**：标题备选 2–3 条（≤64 字）、正文（五段式，图片位用「（图片：…）」，章节小标题以 `01/02/03` 编号且逐章空行）、图片位清单表、作者与声明块（只写身份）、发布配套（群发通知、勾原创、时段、改动上限）；**不写摘要**。
 4. **二、小红书笔记包**：2–4 条，每条含「推荐标题＋8 风格标题表（≤20 字）＋推荐理由＋正文（200–800 字）＋封面＋配图顺序＋标签 3–6＋作者与声明＋建议发布」；总包内按条列出，**另按每条笔记一份 docx + 一个配图文件夹交付**（见 `references/xiaohongshu.md` 第 12 步）。
-5. **三、图片提示词**：每条笔记封面 / 公众号重点配图，写「实拍怎么拍」＋「AI 生成提示词」（主体、构图、光线、色调、风格、比例、禁止项）。
+5. **三、图片清单**：每条笔记封面 / 公众号重点配图，先写「实拍怎么拍」（机位、主体、动作、光线）；拍不到才写截图/自绘做法，AI 生成只作最后备选且必须注明模型。
 6. **四、发布排期**：表格，含日期/平台/内容/时间/备注；小红书每天 1 条、间隔均匀、黄金时段。
-7. **五、合规与人感自检结论**：`check_post.py`（能不能发）与 `check_tone.py`（像不像人写的）两条命令与结果、未解决项、人工确认项、warn 保留理由。
+7. **五、合规、人感与素材自检结论**：`check_post.py`（能不能发）、`check_tone.py`（像不像人写的）、`check_media.py`（有没有 AI 图 / 来源是否写清）三条命令与结果、未解决项、人工确认项、warn 保留理由。
 8. **六、文献对照清单**（含科学主张时必交）：`reference-{主题}.xlsx` 清单表——编号、对应平台 / 标题、社媒语句、匹配论文、原文链接、原文相符句、支持方式、候选参考方向、核对状态；正文 `[R#]` 与清单一一对应；附「发布前逐条核对原文」提醒。
 
-## 三、图片提示词怎么写
+## 三、图片清单怎么写
 
 - **实拍**：主体 + 动作 + 机位 + 光线，例如「俯拍整张实验台，A 液沿壁倒入的侧面特写」。linter 的 TXT-022 会拦「（图片：xx）」少于 6 字的敷衍写法。
 - **AI 生成提示词**：一段话写清「比例 + 画面主体 + 构图 + 光线 + 色调 + 质感 + 禁止项（无文字、无人脸）」。封面比例：小红书 3:4 或 4:5，公众号 16:9。
@@ -72,6 +72,7 @@
 python scripts/extract_media.py --course 课件.pdf --photos ./课堂照片 --video ./课堂视频 --out ./media
 
 # 1. 公众号与小红书分别落盘，先过 linter
+python scripts/check_media.py -m media/media_manifest.json --no-ai
 python scripts/check_post.py -p wechat -f wechat.md
 python scripts/check_post.py -p xhs -f xhs_notes.md --collection
 
@@ -86,6 +87,7 @@ python scripts/check_references.py -f xhs_notes.md -r references.json --strict
 python scripts/build_reference_excel.py -i references.json -o reference-主题.xlsx
 
 # 2. 机械错误自动修（化学式下标、mL、中文标点、图片括号）
+python scripts/check_media.py -m media/media_manifest.json --no-ai
 python scripts/check_post.py -p wechat -f wechat.md --fix --out wechat.fixed.md
 
 # 3. 生成 Word（--lint 附检查报告；--manifest 按 @id 嵌图；--require-media 缺图即失败）
@@ -98,7 +100,7 @@ python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
   --manifest media/media_manifest.json --author "任课教师" --require-media
 ```
 
-交付前四件事：`check_post.py` 的 `error` 必须为 0；`check_tone.py` 的 `error` 必须为 0、`T-021` 清零、其余 `warn` 逐条说明留不留；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`），小红书每个文件夹里 docx 与配图张数一一对得上。
+交付前五件事：`check_post.py` 的 `error` 必须为 0；`check_media.py` 的 `error` 必须为 0（图片无 AI 生成，或已逐张标注模型）；`check_tone.py` 的 `error` 必须为 0、`T-021` 清零、其余 `warn` 逐条说明留不留；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`），小红书每个文件夹里 docx 与配图张数一一对得上。
 
 ## 六、Markdown 写法约束（build_content_pack.py 的解析规则）
 

@@ -11,6 +11,18 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 - **Where the numbers live.** Xiaohongshu body 2–5 emoji, title at most 1; WeChat body 0–2, title none. One emoji per spot, placed at a bullet head, a caution, or the closing question; no runs like 🌿✨💫 and no decorative symbols that carry no meaning. The generation prompt grew from 8 front-loading rules to 9, the "never add emoji" ban became "never sprinkle emoji", and the platform notes, `SKILL.md` hard-limit table, workflow steps and pre-publish checklist all carry the same wording.
   口径落到文档：小红书正文 2–5 个、标题最多 1 个，公众号正文 0–2 个、标题不用；一处最多一个，放在分点开头、注意项或互动句，禁止连串与无关装饰符号。生成前置由 8 条扩到 9 条，「禁止加 emoji」改成「禁止撒 emoji」，`SKILL.md`、平台口径、流程与发布前清单同步。
 
+## [1.3.4] — 2026-12-09
+
+### Added · 新增
+
+- **Image provenance gate.** New `scripts/check_media.py` (6 rules, `MED-001`…`MED-006`): an AI-generated image fails unless the manifest carries `ai_model` and the caption contains "AI 生成"; `origin` must be one of `course` / `photo` / `video_frame` / `screenshot` / `diagram` / `ai`; older manifests without `origin` get a warning and `--backfill` fills it from `kind`; `--no-ai` makes any AI image an error. 11 self-test assertions. `extract_media.py` now writes `origin`, so new manifests are checkable from the start.
+  新增素材来源门禁 `check_media.py`（6 条 `MED` 规则）：AI 图必须同时有 `ai_model` 与图注「AI 生成」，`origin` 只认六种取值，旧清单缺字段给 warn 并用 `--backfill` 按 `kind` 补齐，`--no-ai` 下一律拦；自测 11 条断言。`extract_media.py` 起写入 `origin`，新清单天生可查。
+
+### Changed · 调整
+
+- **Default is no AI imagery.** Photos, courseware captures and own diagrams are the norm; a generated image is an exception that a reader must be able to spot in the caption and that never stands in as a cover. The pack template's blanket "some material is AI-generated" line is replaced by an explicit "no AI images used; any exception is labelled". `media-pipeline.md` gains a provenance section, and the checklist, Xiaohongshu cover/body steps, `content-pack.md` delivery checks and `SKILL.md` hard-limit table carry the same rule.
+  默认不用 AI 图：实拍、课件截图、自绘三种为主；生成图是例外，读者必须能在图注一眼看到，且不能当封面。模板里原来那句「部分素材由 AI 生成」改成「未使用 AI 生成图片，如有例外已标注」；`media-pipeline.md` 新增来源口径，清单、小红书封面与配图步、交付自检、`SKILL.md` 硬约束表同步。
+
 ## [Unreleased]
 
 - （无） · none

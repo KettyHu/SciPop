@@ -101,6 +101,8 @@ class Index:
         item = {
             "id": item_id,
             "kind": kind,
+            "origin": {"course": "course", "photo": "photo",
+                       "frame": "video_frame"}.get(kind, kind),
             "path": rel,
             "file": abs_path,
             "source": os.path.basename(src),
