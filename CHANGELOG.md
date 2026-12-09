@@ -23,6 +23,17 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 - **Default is no AI imagery.** Photos, courseware captures and own diagrams are the norm; a generated image is an exception that a reader must be able to spot in the caption and that never stands in as a cover. The pack template's blanket "some material is AI-generated" line is replaced by an explicit "no AI images used; any exception is labelled". `media-pipeline.md` gains a provenance section, and the checklist, Xiaohongshu cover/body steps, `content-pack.md` delivery checks and `SKILL.md` hard-limit table carry the same rule.
   默认不用 AI 图：实拍、课件截图、自绘三种为主；生成图是例外，读者必须能在图注一眼看到，且不能当封面。模板里原来那句「部分素材由 AI 生成」改成「未使用 AI 生成图片，如有例外已标注」；`media-pipeline.md` 新增来源口径，清单、小红书封面与配图步、交付自检、`SKILL.md` 硬约束表同步。
 
+## [1.3.6] — 2026-12-09
+
+### Changed · 调整
+
+- **Exclamation marks are allowed; pile-ups are not.** `T-020` used to count emoji and exclamation marks together, so one "!" at the end of a warm sentence could tip a short note into a finding. The two are now separate: the rule only fires on emoji density (more than three per 200 characters) or a run like `！！` / `！？`. A single exclamation mark, a wave dash (～), a particle (哦 / 啊 / 啦) and a kaomoji all count as normal writing. `check_tone.py` v1.4, 24 rules, 26 self-test assertions.
+- **Hard negation is softened (`T-024`, info).** More than three 别／不要／不能／禁止 aimed at the reader per 300 characters reads like scolding, so the linter nudges toward hedged wording ("safer if you…", "the first time I…"). Safety and lab-discipline sentences are exempt and stay firm — a warning about hot wax is supposed to sound like a warning.
+  `T-020` 原来把 emoji 和感叹号合计，一句收尾的「！」就可能让短稿触线；现在拆开——只抓 emoji 密度（每 200 字超过 3 个）与「！！」「！？」连串。单个感叹号、波浪线（～）、语气词（哦/啊/啦）、颜文字都算正常写法。`check_tone.py` 升 v1.4，**24 条**、26 条断言。
+- **新规则 `T-024`「硬否定扎堆」（info）**：每 300 字里对读者连下三次以上「别／不要／不能／禁止」，读起来像在训人，提示改成留余地的说法（先…会更稳、我第一次就翻车了）。安全操作与实验纪律的句子不算，烫蜡、明火、剂量该硬就硬。
+- **Softer commands.** The generation prompt grows from 10 pre-rules to 11: the eleventh says a warm closing beat is fine and that 别 / 不要 / 必须 only stay where safety is at stake. Elsewhere they become a suggestion or a first-person account — "don't add too much yourself" turns into "I added two extra drops my first time and the wax came out a shade darker". The platform notes, `SKILL.md` hard-limit table (emoji row now reads "emoji 与语气") and the checklist carry the same wording, and the English overview summary is updated.
+  命令句软化：生成前置由 10 条扩到 11 条，第 11 条允许一句暖收尾，并规定「别 / 不要 / 必须」只留在安全提示，其余改成建议或第一人称做法。平台口径、`SKILL.md` 硬约束表（emoji 行改为「emoji 与语气」）与清单同步，英文摘要一并更新。
+
 ## [1.3.5] — 2026-12-09
 
 ### Added · 新增

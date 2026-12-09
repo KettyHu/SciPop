@@ -1,6 +1,6 @@
 # 去 AI 味（SciPop 版 Human Signal）v2
 
-**In English.** The de-AI-tone layer, v2. It no longer runs a "diagnose → rewrite" loop, because rewriting is what made drafts sound fake: to avoid templates the model adds metaphors, aphorisms and parallel clauses. Colloquial voice is now written into the generation prompt (10 front-loading rules), and the finished draft is only trimmed: delete filler openers, delete pseudo-poetic zero-information sentences (`T-021`), delete paragraphs with no new fact. Rewriting sentences, adding imagery, or touching numbers and scientific claims is forbidden. Emoji get one of those rules: 2–5 semantic ones in a Xiaohongshu body, 0–2 in a WeChat article, never a decorative string. The machine check `check_tone.py` v1.3 has 23 rules; its score is advisory only and no longer a release gate.
+**In English.** The de-AI-tone layer, v2. It no longer runs a "diagnose → rewrite" loop, because rewriting is what made drafts sound fake: to avoid templates the model adds metaphors, aphorisms and parallel clauses. Colloquial voice is now written into the generation prompt (11 front-loading rules), and the finished draft is only trimmed: delete filler openers, delete pseudo-poetic zero-information sentences (`T-021`), delete paragraphs with no new fact. Rewriting sentences, adding imagery, or touching numbers and scientific claims is forbidden. Emoji get one of those rules: 2–5 semantic ones in a Xiaohongshu body, 0–2 in a WeChat article, never a decorative string. The machine check `check_tone.py` v1.4 has 24 rules: the newest one (`T-024`) nudges against hard negation piled on the reader (more than three 别／不要／不能 per 300 characters), while safety sentences stay firm; its score is advisory only and no longer a release gate.
 
 本文件只管一件事：**让稿子读起来像人在讲实验，而不是像模型在表演。**
 
@@ -10,13 +10,13 @@
 
 | 阶段 | 做什么 | 不做什么 |
 |---|---|---|
-| 生成前 | 把下面「生成前置 10 条」直接写进写作指令，一次写出口语版 | 先写「标准稿」再指望后面改活 |
+| 生成前 | 把下面「生成前置 11 条」直接写进写作指令，一次写出口语版 | 先写「标准稿」再指望后面改活 |
 | 成稿后 | 只删：套话、伪诗意句、无信息段 | 重写句子、换词求优美、加比喻、加升华、调结构 |
 | 检查 | `check_tone.py` 只当雷达，命中先判断再决定删不删 | 按「改法」列逐条重写 |
 
 一句话：**口语化不用改，科学表述不能错，空话必须删。**
 
-## 生成前置 10 条（写进提示词，不是写进稿子）
+## 生成前置 11 条（写进提示词，不是写进稿子）
 
 1. 第一人称，写「我们组」「我」，不写「笔者」「本文将」。
 2. 句子短，一句一个意思；口语里能说的说法优先，允许「挺」「其实」「就」这类词。
@@ -30,6 +30,9 @@
    一处最多一个，放在分点开头、标题尾或互动句；不用连串（🌿✨💫）、不用与内容无关的彩虹星星撑气氛。
    判断标准是「删掉它读者会不会少一个信息」，会就留，不会就删。
 10. 不用指令腔：不写「一条条过」「给你们看」「别自己乱加」这类指挥读者、复述步骤的句子（T-023）；写自己当时做了什么、看到什么、哪里不懂。
+11. 语气可以是暖的：一句话收尾放一个感叹号、一个「～」、一个「哦/啊/啦」、一个颜文字，都正常。
+    命令句（别、不要、必须、一定要）只在安全提示里保留，其余改成建议或自述——
+    「别自己乱加」→ 我第一次就多加了两滴，结果蜡液颜色深了一档；「你必须等它凝固」→ 我等到不烫手才脱模，早一步就缺角。
 
 ## 事后只做三种删除
 
@@ -73,10 +76,11 @@
 | 更…更…更 / 是…是…是 | slogan 排比 | T-017 | 留一处最强 |
 | 接下来，我们将/下面让我们 | 讲稿过渡 | T-018 | 直接进入内容 |
 | 这件事告诉我们/这说明了一个道理 | 把经验抽象成道理 | T-019 | 写这次改了什么操作 |
-| emoji 连串、每段都撒、与内容无关的装饰符号 | 符号代替情绪 | T-020 | 一处留一个语义相关的，其余删 |
+| emoji 连串、每段都撒，「！！」「！？」连打 | 符号代替情绪 | T-020 | 一处留一个；单个感叹号、波浪线、颜文字不算 |
 | 整篇一个符号都没有，像通稿 | 读感偏硬、像公文 | T-022（仅小红书） | 补 1–3 个语义相关的，不是硬凑 |
 | **一条条过 / 给你们看 / 别自己乱加 / 手把手教你** | **在指挥读者、复述任务步骤，像教程脚本** | **T-023** | **改成第一人称经历：我按顺序试了一遍、这张是当时的成品** |
 | **就直接放在这里 / 一节课告诉你 / 故事从这里开始 / 答案藏在…里** | **看着文艺，实际零信息，人机感最重** | **T-021** | **删，换成对象与动作** |
+| **别急着… / 不要一次… / 不能省这一步 连着下命令** | **像在训人，不是在讲自己做过什么** | **T-024（info）** | **留余地：先…会更稳、我那次就翻车了；烫、火、剂量这类安全句照旧写硬** |
 
 机检只标剂量，不判真假：命中项先分「真模板 / 教学设问 / 引用 / 必要限定」四类，只处理第一类。
 
@@ -84,7 +88,9 @@
 
 **公众号（课堂记录）**：emoji 只在正文偶尔用 0–2 个（如提示安全注意 ⚠️），标题不用；开头三句内出现本节现场；小标题编号但不同构；每节结尾不必升华，允许停在「这一轮我们判断错了」；理论章靠机制和数字推进；实验章保留步骤、安全、成果、留空总结；结尾删「未来可期」。
 
-**小红书（课堂笔记）**：正文 2–5 个语义相关的 emoji（🌿 植物、🕯️ 成品、⚠️ 注意），标题最多 1 个；第一人称、短句、真实困扰；一条只讲一个点；不写四字名词 + 冒号 + 描述的清单；互动问具体的；标签、作者身份、原创声明、封面建议照旧。
+**小红书（课堂笔记）**：正文 2–5 个语义相关的 emoji（🌿 植物、🕯️ 成品、⚠️ 注意），标题最多 1 个；语气可以带「～」「哦」「啦」和颜文字，一处就够；第一人称、短句、真实困扰；一条只讲一个点；不写四字名词 + 冒号 + 描述的清单；互动问具体的；标签、作者身份、原创声明、封面建议照旧。
+
+**两平台共通**：给读者的句子少用「别／不要／不能」直接下命令，改成「先…会更稳」「我那次就没成」；但烫伤、明火、剂量、毒性这些安全与实验纪律照旧写硬，不软化。
 
 **视频口播**：一句一个意思，超过 25 字拆开；开头 3 秒给画面钩子；不念标题。
 
@@ -110,7 +116,7 @@
 ## 准出
 
 1. `check_post.py` error 0。
-2. `check_tone.py` error 0；T-021 命中必须清掉；其余 warn 逐条写明「保留 / 已删」。
+2. `check_tone.py` error 0；T-021 命中必须清掉；其余 warn 逐条写明「保留 / 已删」；T-024 只提示，逐句看是不是安全句，不是就改柔和。
 3. 科学表述与课件一致：数字、单位、试剂、温度、时间、机理顺序逐项核对。
 4. 没有新增编造细节，没有为了顺口改事实，没有代写实验总结。
 

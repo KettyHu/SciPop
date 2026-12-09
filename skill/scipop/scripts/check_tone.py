@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.3
+SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.4
 ===============================================
 
 把《SciPop》内嵌的「去 AI 味」规则做成机器可跑的版本：只查读起来像模型写的
@@ -18,7 +18,7 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.3
 4. 退出码与 check_post.py 一致：0=通过，1=有 error（--strict 时含 warn），2=参数/IO 错误。
 5. 不改写正文：本脚本只出诊断。改写由模型按 references/human-signal.md 执行。
 
-规则总览（23 条，四档）
+规则总览（24 条，四档）
 ------------------------
   T-001  error  时代背景套话开场（随着…的发展 / 在这个…的时代 / 众所周知）
   T-002  warn   三段式连接词成组（首先…其次…最后 / 一方面…另一方面）
@@ -39,15 +39,17 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.3
   T-017  warn   三连排比（更…更…更 / 是…是…是 / 让…让…让）
   T-018  info   过渡句公式化（接下来，我们将 / 下面让我们 / 首先来看）
   T-019  warn   空转判断（这件事告诉我们 / 由此可见 / 这说明了一个道理）
-  T-020  info   emoji 或感叹号堆砌（每 200 字 >3 个；只管堆，不禁用）
+  T-020  info   符号堆砌（emoji 每 200 字 >3 个，或「！！」连串；单个感叹号不算）
   T-021  warn   伪诗意空镜句（就直接放在这里 / 一节课告诉你 / 故事从这里开始）
   T-022  info   小红书通篇无 emoji（≥100 字且 0 个，提示补 1–3 个语义 emoji）
   T-023  warn   指令腔（一条条过 / 给你们看 / 别自己加，像教程脚本）
+  T-024  info   硬否定扎堆（每 300 字 >3 处别/不要，安全句豁免）
 
 口径（v1.1 起）
 ---------------
 人感分只作参考，不拦发布：拦发布的只有 error，warn 需人判。
-口语化、短句、第一人称、按语义放的少量 emoji 都是正常写法，不算 AI 味；
+口语化、短句、第一人称、按语义放的少量 emoji、单个感叹号、波浪线（～）、
+语气词（哦/啊/啦）和颜文字都是正常写法，不算 AI 味；
 真正要改的是套话、假深刻、堆砌大词，以及 v1.1 新增的伪诗意空镜句。
 
 快速用法
@@ -83,7 +85,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional
 
-VERSION = "1.3"
+VERSION = "1.4"
 TOOL = "scipop-check-tone"
 
 PLATFORMS = ("wechat", "xiaohongshu", "video", "bilibili")
@@ -208,6 +210,13 @@ IMPERATIVE_TONE = [
     r"下面(我|我们)?(一条条|逐条|挨个)",
 ]
 
+# T-024 硬否定：直接命令读者；安全句豁免
+NEG_HARD = re.compile(r"(千万别|千万不要|别|不要|不能|禁止|切勿)")
+SAFETY_OK = re.compile(
+    r"(温度|℃|度|超过|低于|高于|安全|烫|火|明火|加热|酒精|吸入|入口|口服|眼|皮肤|"
+    r"刀|电|通风|手套|护目镜|蜡液|精油|剂量|浓度|稀释|易燃)"
+)
+
 # 受保护、不参与扫描的行（事实与格式不能当 AI 味改）
 PROTECTED_LINE = re.compile(
     r"^(：{0,2})?(作者[:：]|原创声明|声明|（图片|（视频|图片位|标签[:：]|"
@@ -302,9 +311,9 @@ _r("T-019", "warn", "空转判断",
    "这件事告诉我们/这说明了一个道理，把具体经验抽象成道理",
    "把「道理」换成这次到底改了什么操作")
 _r("T-020", "info", "符号堆砌",
-   "每 200 字超过 3 个 emoji 或感叹号，靠符号撑气氛。注意：这条只管「堆」，"
-   "不管「用」——一处分点一个 emoji 是正常写法",
-   "保留与语义相关的，删掉连串和每段都有的")
+   "emoji 每 200 字超过 3 个，或出现「！！」「！？」这种连串。单个感叹号、波浪线、"
+   "颜文字都算正常写法——这条只抓堆，不抓用",
+   "删掉连串和每段都有的，单处的一个留着")
 _r("T-021", "warn", "伪诗意空镜句",
    "「就直接放在这里」「一节课告诉你」这类句子看着文艺，实际没给任何信息，"
    "是最重的「人机感」来源",
@@ -313,6 +322,10 @@ _r("T-022", "info", "小红书通篇无 emoji",
    "小红书正文 100 字以上却一个 emoji 都没有，读起来偏硬、像通稿。"
    "这条只提示，不要求硬加",
    "在标题尾、分点开头或互动句补 1–3 个与语义相关的 emoji（别过量）")
+_r("T-024", "info", "硬否定扎堆",
+   "每 300 字超过 3 处「别 / 不要 / 不能 / 禁止」直接下命令，读起来像在训人。"
+   "安全操作句不算（烫、火、加热、剂量这类要写硬）",
+   "改成留余地的说法：先…会更稳、最好别…、我那次…就翻车了")
 _r("T-023", "warn", "指令腔",
    "「一条条过」「给你们看」「别自己乱加」这类句子在指挥读者、复述任务步骤，"
    "像教程脚本不像人在讲自己做过的事",
@@ -642,13 +655,18 @@ def check(text: str, platform: str) -> Report:
     if ej:
         add("T-019", "、".join(ej[:2]), scan.find(ej[0]))
 
-    # ---- T-020 符号撑情绪
+    # ---- T-020 符号堆砌：只算 emoji 密度与连串感叹号
     emoji = len(re.findall(
         "[\U0001F300-\U0001FAFF\u2600-\u27BF]", scan))
     exclam = scan.count("！") + scan.count("!")
-    if cjk >= 200 and (emoji + exclam) / (cjk / 200.0) > 3:
-        add("T-020", f"emoji {emoji} + 感叹号 {exclam}", 0,
-            f"符号密度偏高：emoji {emoji} + 感叹号 {exclam} / {cjk} 字")
+    if cjk >= 200 and emoji / (cjk / 200.0) > 3:
+        add("T-020", f"emoji {emoji} / {cjk} 字", 0,
+            f"emoji 密度偏高：{emoji} 个 / {cjk} 字")
+    else:
+        m_ex = re.search(r"[！!]{2,}|！\?|！？", scan)
+        if m_ex:
+            add("T-020", snippet(scan, m_ex.start(), m_ex.end()), m_ex.start(),
+                "连串感叹号：留一个就够")
 
     # ---- T-021 伪诗意空镜句
     for pat in POETIC_EMPTY:
@@ -656,6 +674,13 @@ def check(text: str, platform: str) -> Report:
         if m:
             add("T-021", snippet(scan, m.start(), m.end()), m.start())
             break
+
+    # ---- T-024 硬否定扎堆（安全句不算）
+    sents = [x for x in re.split(r"[。！？!?\n]", scan) if x.strip()]
+    hard = [x for x in sents if NEG_HARD.search(x) and not SAFETY_OK.search(x)]
+    if cjk >= 120 and len(hard) / (cjk / 300.0) > 3:
+        add("T-024", f"{len(hard)} 处硬否定 / {cjk} 字", 0,
+            "否定句偏硬：优先写成「先…会更稳」「我那次就翻车了」，安全操作照旧写硬")
 
     # ---- T-023 指令腔
     for pat in IMPERATIVE_TONE:
@@ -830,6 +855,34 @@ def selftest() -> int:
     normal = check("我按顺序试了一遍，先把蜡化开再滴精油，中间还洒了一点。", "wechat")
     expect("正常叙述不触发 T-023", "T-023" not in {i.code for i in normal.issues},
            str([i.code for i in normal.issues]))
+
+    # 硬否定扎堆：非安全句连下命令要提示
+    harsh = check("别急着倒蜡。不要一次加太多。别用金属勺。不能省这一步。别自己乱改配比。"
+                  "色彩不要太杂。别把好看的图全堆上去。不要照抄别人的文案。"
+                  "我上周第一次做扩香石，急着脱模，边缘缺了一块；后来多等了十分钟才完整。"
+                  "模具里的气泡我拿牙签挑了两遍，还是有小的。这次做完颜色比上次均匀。"
+                  "配文我想写自己踩过的坑，不想写成说明书。", "xhs")
+    expect("硬否定扎堆触发 T-024", "T-024" in {i.code for i in harsh.issues},
+           str([i.code for i in harsh.issues]))
+    safety = check("蜡液温度不要超过八十度，明火不能直接加热，精油不要沾到眼睛。", "xhs")
+    expect("安全句不触发 T-024", "T-024" not in {i.code for i in safety.issues},
+           str([i.code for i in safety.issues]))
+    gentle = check("我先把蜡化开再滴精油，慢慢来会更稳，这次总算没起泡～", "xhs")
+    expect("柔和语气不触发 T-024", "T-024" not in {i.code for i in gentle.issues},
+           str([i.code for i in gentle.issues]))
+
+    # 语气：单个感叹号、波浪线、颜文字、语气词都该放行
+    warm = check("这次脱模特别顺～边缘一点没缺，开心！你们做的什么颜色呀？", "xhs")
+    expect("单个感叹号+波浪线不触发 T-020", "T-020" not in {i.code for i in warm.issues},
+           str([i.code for i in warm.issues]))
+    kaomoji = check("成品摆出来颜色好好看（｡•̀ᴗ-）✧ 下次想试试淡紫。", "xhs")
+    expect("颜文字不触发 T-020", "T-020" not in {i.code for i in kaomoji.issues},
+           str([i.code for i in kaomoji.issues]))
+
+    # 连串感叹号要抓
+    shout = check("太好看了吧！！！！我也想做！！！", "wechat")
+    expect("连串感叹号触发 T-020", "T-020" in {i.code for i in shout.issues},
+           str([i.code for i in shout.issues]))
 
     rep2 = check(CLEAN_SAMPLE, "wechat")
     expect("人写样稿无 error", rep2.count("error") == 0, rep2.verdict)
