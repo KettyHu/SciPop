@@ -1,30 +1,33 @@
 # 社媒发布包（Word 交付）规格
 
-**In English.** Specification of the Word delivery pack: folder layout, the seven required blocks, how to write an image prompt (subject, framing, light, palette, ratio, no text), the length and structure red lines kept in step with the linter, the build and check commands, and the Markdown constraints that `build_content_pack.py` parses.
+**In English.** Specification of the Word delivery pack: folder layout, the seven required blocks, how to write an image prompt (subject, framing, light, palette, ratio, no text), the length and structure red lines kept in step with the linter, the build and check commands, and the Markdown constraints that `build_content_pack.py` parses. Since v1.3.2 the Xiaohongshu side ships one folder per note — a .docx plus every image that note uses — and no Markdown is delivered.
 
-用户说「社媒创作」「做一期内容」「课件给你，出推文和笔记」时，**默认交付一份 Word 发布包**，不是聊天里丢几段文字。公众号与小红书两个平台一次出齐，图片提示词、排期、自检结论一起给。
+用户说「社媒创作」「做一期内容」「课件给你，出推文和笔记」时，**默认交付 Word 交付物，不是聊天里丢几段文字、也不交 Markdown**。公众号出总包 docx；小红书按「每条笔记一个文件夹」出，文件夹内含该篇 docx 与该篇全部配图。图片提示词、排期、自检结论一起给。
 
 ## 一、文件与目录
 
 | 产物 | 作用 | 交付 |
 |---|---|---|
-| `pack.md` | 发布包源稿，按 `assets/pack-template.md` 结构写；图片位可带 `@素材id` | 工作文件，可留 |
+| `pack.md` | 发布包源稿，按 `assets/pack-template.md` 结构写；图片位可带 `@素材id` | 工作文件，只留本地 |
 | `media/` + `media_manifest.json` | 课件抽图、照片、视频帧与索引 | 工作文件 |
 | `wechat.md` | 公众号正文单独一份，供 linter 检查 | 工作文件 |
-| `xhs_notes.md` | 小红书笔记包，每条以 `## 笔记 N｜xxx` 开头，供 `--collection` | 工作文件 |
-| `发布包-{主题}.docx` | 最终交付（已嵌图） | **必须** |
+| `xhs_notes.md` | 小红书笔记包源稿，每条以 `## 笔记 N｜xxx` 开头，供 `--collection` 与分篇构建 | 工作文件 |
+| `发布包-{主题}.docx` | 公众号总包（已嵌图） | **必须** |
+| `小红书-{主题}/01 篇名/01 篇名.docx` + `配图/` | 每条笔记一份 Word + 该篇全部配图 | **必须** |
 | `reference-{主题}.xlsx` | 文献对照清单（含科学主张时必交）：论文、链接、原文相符句、社媒语句、候选参考方向、核对状态 | 科学内容**必须** |
 | `references.json` | reference Excel 的结构化源清单 | 工作文件 |
 | `lint.txt` | linter 原始输出，追加为 Word 附录 | 可选 |
 
-临时稿放工作目录，最终 docx 放主项目目录，文件名用「本课程发布包-{主题}」或 `content-pack-{slug}.docx`。
+**交付目录里不出现 .md**：源稿留在工作目录；交付只给 .docx、xlsx 与图片文件夹。
+
+临时稿放工作目录，最终 docx 放主项目目录，文件名用「本课程发布包-{主题}」/「小红书-{主题}」或 `content-pack-{slug}.docx`。
 
 ## 二、Word 包必须有七块
 
 1. **封面**：标题（本期主题）＋副标题「社媒发布包 · 公众号 + 小红书」＋主题/素材/生成日期/平台/自检结论＋团队与「内部文件，禁止外传」。
 2. **目录**：五个部分。
 3. **一、公众号发布包**：标题备选 2–3 条（≤64 字）、正文（五段式，图片位用「（图片：…）」，章节小标题以 `01/02/03` 编号且逐章空行）、图片位清单表、作者与声明块（只写身份）、发布配套（群发通知、勾原创、时段、改动上限）；**不写摘要**。
-4. **二、小红书笔记包**：2–4 条，每条含「推荐标题＋8 风格标题表（≤20 字）＋推荐理由＋正文（200–800 字）＋封面＋配图顺序＋标签 3–6＋作者与声明＋建议发布」。
+4. **二、小红书笔记包**：2–4 条，每条含「推荐标题＋8 风格标题表（≤20 字）＋推荐理由＋正文（200–800 字）＋封面＋配图顺序＋标签 3–6＋作者与声明＋建议发布」；总包内按条列出，**另按每条笔记一份 docx + 一个配图文件夹交付**（见 `references/xiaohongshu.md` 第 12 步）。
 5. **三、图片提示词**：每条笔记封面 / 公众号重点配图，写「实拍怎么拍」＋「AI 生成提示词」（主体、构图、光线、色调、风格、比例、禁止项）。
 6. **四、发布排期**：表格，含日期/平台/内容/时间/备注；小红书每天 1 条、间隔均匀、黄金时段。
 7. **五、合规与人感自检结论**：`check_post.py`（能不能发）与 `check_tone.py`（像不像人写的）两条命令与结果、未解决项、人工确认项、warn 保留理由。
@@ -89,9 +92,13 @@ python scripts/check_post.py -p wechat -f wechat.md --fix --out wechat.fixed.md
 python scripts/build_content_pack.py -f pack.md -o 发布包-主题.docx \
   --author "任课教师" --manifest media_manifest.json \
   --require-media --lint lint.txt
+
+# 4. 小红书分篇：每条笔记一个文件夹（docx + 配图/）
+python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
+  --manifest media/media_manifest.json --author "任课教师" --require-media
 ```
 
-交付前四件事：`check_post.py` 的 `error` 必须为 0；`check_tone.py` 的 `error` 必须为 0、`warn` 逐条判断并说明留不留；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`）。
+交付前四件事：`check_post.py` 的 `error` 必须为 0；`check_tone.py` 的 `error` 必须为 0、`T-021` 清零、其余 `warn` 逐条说明留不留；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`），小红书每个文件夹里 docx 与配图张数一一对得上。
 
 ## 六、Markdown 写法约束（build_content_pack.py 的解析规则）
 

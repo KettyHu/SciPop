@@ -6,6 +6,24 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.3.2] — 2026-12-09
+
+### Added · 新增
+
+- **One folder per Xiaohongshu note.** New `scripts/build_xhs_notes.py` splits a note bundle on `## ` and writes `小红书-主题/01 篇名/01 篇名.docx` plus `01 篇名/配图/` holding every image that note uses, numbered in appearance order. `--require-media` fails on any missing asset, so a folder can be handed out on its own. Verified on a real pack: 3 notes, 15 images, 0 missing.
+  小红书每条笔记一个文件夹：新增 `build_xhs_notes.py`，合集按「## 」切分，每条产出该篇 docx + `配图/`（该篇全部配图，按出现顺序编号），`--require-media` 缺图即失败；实跑 3 篇 15 图 0 缺。
+- **Note-level Word delivery.** Each note gets its own .docx (title, body, figures with captions, tags, publish slot, byline + declaration) instead of one bundle document.
+  每条笔记独立 Word：标题、正文、配图与图注、标签、建议发布、作者与声明各成一份，不再合并成一份合集。
+
+### Changed · 变更
+
+- **No Markdown in deliverables.** All user-facing output is .docx / .xlsx / image folders; `.md` stays a local build source and never enters the delivery folder. CLI gains a `notes` verb.
+  交付不再给 Markdown：对外只给 .docx / .xlsx 与图片文件夹，md 只作本地构建源；命令行新增 `notes` 动词。
+- **De-AI-tone rerouted.** `human-signal.md` becomes v2: colloquial voice is written into the generation prompt (8 front-loading rules), the finished draft is only trimmed — delete filler openers, delete pseudo-poetic lines, delete paragraphs with no new fact. Rewriting sentences, adding metaphor or aphorism, touching numbers is explicitly forbidden; science wording follows the courseware character by character.
+  去 AI 味换路线：`human-signal.md` 改 v2，口语化前置到生成指令（前置 8 条），成稿只做三种删除；明令禁止重写句子、加比喻、加金句、动数字；科学表述逐字对齐课件。
+- **Tone gate 20 → 21 rules.** New `T-021` flags pseudo-poetic zero-information lines (「就直接放在这里」「一节课告诉你」「故事从这里开始」「答案藏在…里」). The 0–100 human score is now advisory and no longer a release gate; `check_tone.py` reports v1.1 with 15 self-test assertions.
+  人感门禁 20 → 21 条：新增 `T-021` 伪诗意空镜句；人感分改为参考值、退出准出门槛；`check_tone.py` 报 v1.1，自测 15 条断言。
+
 ## [1.3.1] — 2026-12-09
 
 ### Changed · 变更

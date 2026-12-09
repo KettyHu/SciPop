@@ -35,10 +35,11 @@ SKILL_DIR_ENV = "SCIPOP_HOME"
 # command -> script file, one-line purpose
 COMMANDS = {
     "lint": ("check_post.py", "pre-publish compliance linter (75 rules)"),
-    "tone": ("check_tone.py", "de-AI-tone linter (20 rules, diagnose only)"),
+    "tone": ("check_tone.py", "de-AI-tone linter (21 rules, diagnose only)"),
     "refs": ("check_references.py", "reference gate: draft citations vs reference manifest"),
     "pack": ("build_content_pack.py", "Markdown pack -> multi-section DOCX"),
     "article": ("build_article_docx.py", "single WeChat article -> DOCX with figures"),
+    "notes": ("build_xhs_notes.py", "Xiaohongshu notes -> one folder per note (DOCX + images)"),
     "media": ("extract_media.py", "courseware pages / photos / video frames -> media/ + manifest"),
 }
 
@@ -58,7 +59,7 @@ DEMO_MD = """# 光合作用这一节课，我们关灯十分钟
 
 第二组纸袋漏光，边缘有一圈淡蓝。下次用铝箔包边。
 
-作者：任课教师 王老师
+作者：任课教师
 原创声明：本文为课程团队原创内容，转载请注明出处。
 素材说明：部分素材来源于网络，侵权必删；课程课件为团队内部资料，禁止外传、禁止盗用；部分素材/文字由 AI 生成。
 """

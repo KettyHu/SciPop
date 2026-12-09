@@ -46,18 +46,18 @@ Rules:
 
 有 `error` 就不能按原样发：缺声明、越字数红线、没有作者身份、成组笔记标题重复。`--fix` 只修机械类（下标、`mL`、中文标点、图片括号），写新文件，不改散文；`--ignore CODE` 必须在门禁报告里写明理由。
 
-## Stage 4 · Tone gate (`check_tone.py`, 20 rules)
+## Stage 4 · Tone gate (`check_tone.py`, 21 rules)
 
 **In:** the same targeting flags, plus `--dir`, `--json`, `--strict`.
-**Out:** `human_score` 0–100, `ai_density`, findings `T-001`…`T-020`; exit `0/1/2`.
+**Out:** `human_score` (advisory), `ai_density`, findings `T-001`…`T-021`; exit `0/1/2`.
 
-- Diagnose-only by design. The linter cannot rewrite, and the caller may run at most two rewrite passes.
-- Rewrite intensity 1 (light) and 2 (medium) are normal; 3 (heavy) only when the draft has no factual anchor at all.
+- Colloquial voice belongs to generation, not to post-editing: the eight front-loading rules in `human-signal.md` go into the writing prompt, and the finished draft is only trimmed.
+- Allowed operations are three deletions: filler openers, pseudo-poetic zero-information lines (`T-021`), paragraphs with no new fact. Rewriting sentences, adding metaphor or touching numbers is forbidden.
 - Protected content survives every pass: greetings, declarations, author line, image slots, the empty summary, tags, schedule.
 
-**输入**：与第三阶段相同的定位参数，另有 `--dir`、`--json`、`--strict`。**输出**：`human_score` 0–100、`ai_density`、`T-001`…`T-020` 结论，退出码 `0/1/2`。
+**输入**：与第三阶段相同的定位参数，另有 `--dir`、`--json`、`--strict`。**输出**：`human_score`（仅参考）、`ai_density`、`T-001`…`T-021` 结论，退出码 `0/1/2`。
 
-按设计只诊断：检查器不会改写，调用方最多改两轮；强度 1（轻）与 2（中）常用，3（重）只在全篇没有事实锚点时允许；受保护内容（问好、声明、作者行、图片位、留空的总结、标签、排期）任何一轮都不能删。
+按设计只诊断：检查器不会改写。口语化在生成时写进去（`human-signal.md` 的生成前置 8 条），成稿只做三种删除——套话、伪诗意空镜句（`T-021`）、没有新信息的整段；不重写句子、不加比喻、不动数字。受保护内容（问好、声明、作者行、图片位、留空的总结、标签、排期）一律保留。
 
 ## Stage 5 · Reference gate (`check_references.py`, `build_reference_excel.py`)
 

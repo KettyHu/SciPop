@@ -74,6 +74,18 @@ python scripts/build_content_pack.py -f pack.md -o 发布包-主题.docx \
 - 图片按位置插入，居中，图注在下方；竖图 9.5 cm、方图/4:3 12 cm、16:9 课件截图 14.5 cm，不跨页断裂（图注与图绑定）。
 - 构建日志会打 `images 9/9 · missing 0`；`9/9` 说明所有配图位都落到了真图。
 
+小红书另有分篇交付：**每条笔记一个文件夹，文字与图放在一起**，谁拿到哪篇就直接发哪篇。
+
+```bash
+python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
+  --manifest media/media_manifest.json --require-media
+```
+
+- 合集按「## 笔记 N｜…」切分，每条产出 `NN 篇名/NN 篇名.docx` + `NN 篇名/配图/`。
+- 配图按正文出现顺序编号命名（`01_ph-03_成品平铺（封面）.jpg`），文件名带素材 id，方便回头找原图。
+- 该篇用到的图**全部**复制过去，不共享全局 `media/`：文件夹拷走即可单独发布。
+- 日志逐篇打 `配图 6/6`；任一篇缺图会列出 id，`--require-media` 直接失败，不许带着缺图交付。
+
 ## 五、交付前自检（人工 30 秒）
 
 - [ ] 每张图都能解释它上面那段文字，不是「看着好看就放」

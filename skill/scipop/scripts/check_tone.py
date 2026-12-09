@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.0
+SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.1
 ===============================================
 
 把《SciPop》内嵌的「去 AI 味」规则做成机器可跑的版本：只查读起来像模型写的
@@ -18,7 +18,7 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.0
 4. 退出码与 check_post.py 一致：0=通过，1=有 error（--strict 时含 warn），2=参数/IO 错误。
 5. 不改写正文：本脚本只出诊断。改写由模型按 references/human-signal.md 执行。
 
-规则总览（20 条，三档）
+规则总览（21 条，四档）
 ------------------------
   T-001  error  时代背景套话开场（随着…的发展 / 在这个…的时代 / 众所周知）
   T-002  warn   三段式连接词成组（首先…其次…最后 / 一方面…另一方面）
@@ -40,6 +40,13 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.0
   T-018  info   过渡句公式化（接下来，我们将 / 下面让我们 / 首先来看）
   T-019  warn   空转判断（这件事告诉我们 / 由此可见 / 这说明了一个道理）
   T-020  info   emoji 或感叹号充当情绪（每 200 字 >3 个，靠符号撑气氛）
+  T-021  warn   伪诗意空镜句（就直接放在这里 / 一节课告诉你 / 故事从这里开始）
+
+口径（v1.1 起）
+---------------
+人感分只作参考，不拦发布：拦发布的只有 error，warn 需人判。
+口语化、短句、第一人称、少量感叹号都是正常写法，不算 AI 味；
+真正要改的是套话、假深刻、堆砌大词，以及 v1.1 新增的伪诗意空镜句。
 
 快速用法
 --------
@@ -74,7 +81,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional
 
-VERSION = "1.0"
+VERSION = "1.1"
 TOOL = "scipop-check-tone"
 
 PLATFORMS = ("wechat", "xiaohongshu", "video", "bilibili")
@@ -175,6 +182,18 @@ EMPTY_JUDGMENT = [
     "不禁让人思考", "引发我们思考",
 ]
 
+# 伪诗意空镜句：看着文艺，其实没信息，是「人机感」最重的一类
+# 最常见的两种： 「直接放在这里」「一节课…」
+POETIC_EMPTY = [
+    r"直接(放|摆|写|贴)在(这|那)里",
+    r"把[^。，！？]{0,14}直接(放|摆|端|交)在",
+    r"这一?节课[，,、]?\s*(就)?(告诉|带|教|讲给)你",
+    r"一节课[，,、]?\s*(讲清|说清|讲透|看懂|带你)",
+    r"把[^。，！？]{0,12}(交给|留给)(屏幕|你)",
+    r"故事(就)?从(这|那)里(开始|讲起)",
+    r"答案(就)?藏在[^。，！？]{0,10}(里|中)[。，,]?$",
+]
+
 # 受保护、不参与扫描的行（事实与格式不能当 AI 味改）
 PROTECTED_LINE = re.compile(
     r"^(：{0,2})?(作者[:：]|原创声明|声明|（图片|（视频|图片位|标签[:：]|"
@@ -271,6 +290,10 @@ _r("T-019", "warn", "空转判断",
 _r("T-020", "info", "符号充当情绪",
    "每 200 字超过 3 个 emoji 或感叹号，靠符号撑气氛",
    "保留与语义相关的少量，其余换成陈述句")
+_r("T-021", "warn", "伪诗意空镜句",
+   "「就直接放在这里」「一节课告诉你」这类句子看着文艺，实际没给任何信息，"
+   "是最重的「人机感」来源",
+   "换成具体的对象与动作：谁做了什么、看到什么、数字是多少")
 
 
 # ---------------------------------------------------------------------------
@@ -604,6 +627,13 @@ def check(text: str, platform: str) -> Report:
         add("T-020", f"emoji {emoji} + 感叹号 {exclam}", 0,
             f"符号密度偏高：emoji {emoji} + 感叹号 {exclam} / {cjk} 字")
 
+    # ---- T-021 伪诗意空镜句
+    for pat in POETIC_EMPTY:
+        m = re.search(pat, scan, re.M)
+        if m:
+            add("T-021", snippet(scan, m.start(), m.end()), m.start())
+            break
+
     # ---- 统计与打分
     rep.stats = Stats(
         cjk=cjk,
@@ -731,6 +761,16 @@ def selftest() -> int:
     # 抽象大词成组应触发 T-003
     buzz = check("我们要形成闭环，找到抓手，从多个维度赋能团队生态。", "wechat")
     expect("抽象大词触发 T-003", "T-003" in {i.code for i in buzz.issues})
+
+    # 伪诗意空镜句：要点名的那两类必须命中
+    poetic = check("把结论直接放在这里。一节课告诉你怎么做香薰蜡烛。", "xhs")
+    expect("伪诗意空镜触发 T-021", "T-021" in {i.code for i in poetic.issues},
+           str([i.code for i in poetic.issues]))
+
+    # 正常口语、正常课堂叙述不能被当成空镜句
+    plain = check("这节课我们把大豆蜡和白蜂蜡按 8:2 称好，隔水加热到没有颗粒。", "xhs")
+    expect("正常口语句不触发 T-021", "T-021" not in {i.code for i in plain.issues},
+           str([i.code for i in plain.issues]))
 
     rep2 = check(CLEAN_SAMPLE, "wechat")
     expect("人写样稿无 error", rep2.count("error") == 0, rep2.verdict)
