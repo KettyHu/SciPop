@@ -142,6 +142,9 @@ python cli/scipop.py pack -f pack.md -o pack-week12.docx \
 
 # 6. or just one article
 python cli/scipop.py article -f article.md -o article.docx
+
+# 7. hand the pictures over at original bytes (dragging files, not copying out of Word)
+python cli/scipop.py exportimg -d pack-week12.docx -o 配图-原图
 ```
 
 Flags after the verb are forwarded to the underlying script, so `python cli/scipop.py lint --help` prints the linter's full contract. Exit codes are the same everywhere: `0` clean, `1` warnings, `2` errors.
@@ -169,6 +172,11 @@ All three are standard library only, deterministic, and callable from CI or a sh
 **Gate 4: images** (`check_media.py`, 7 rules, `MED-001`…`MED-007`). Published images are real photos, courseware captures, video frames or own diagrams; an AI-generated image is an exception that must carry the model name in its caption ("AI 生成：<model>") and in the manifest's `ai_model`. `--no-ai` forbids AI images outright, `--backfill` fills `origin` on older manifests. The checker reads only the manifest, never the pixels.
 
 **门禁四：图片**（`check_media.py`，7 条，`MED-001`…`MED-007`）。发布用图只收课堂实拍、课件/教材截图、视频帧、自绘示意；AI 生成图是例外，必须同时满足图注写「AI 生成：{模型名}」、manifest 里 `ai_model` 写同一个模型，且不拿它当封面。`--no-ai` 严格模式直接禁 AI 图，`--backfill` 给旧清单按 `kind` 补 `origin`。检查器只读清单，不碰图片本身。
+
+**Not a gate, but the step everyone gets wrong: delivery.** A DOCX keeps the picture at its original bytes — the builder only sets the display width. Copying the picture out of Word and pasting it into an editor puts a screen-resolution bitmap on the clipboard (a 12 cm figure arrives at roughly 454 px), which is why sharp source images still look blurred after publishing. `export_docx_images.py` writes every picture back out at its original bytes, in body order, with a manifest of pixels, display width and effective DPI; `--min-dpi` (default 150) exits 2 when a picture cannot hold up at the size it is shown.
+
+**交付这一步最容易做错**：DOCX 里存的是原图字节，构建时只改显示宽度；从 Word 复制图片粘贴出去，剪贴板给的是屏幕分辨率位图（12 cm 图约 454 px），所以源图再清，发出来也糊。`export_docx_images.py` 把成稿里的图按正文顺序原字节导出（`配图-原图/01.jpg`…）并给出像素／显示宽度／有效 dpi，`--min-dpi`（默认 150）不达标返回 2。发布时拖文件，别复制。
+
 
 A run on a real draft looks like this:
 

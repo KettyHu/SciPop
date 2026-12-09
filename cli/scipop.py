@@ -43,6 +43,7 @@ COMMANDS = {
     "upgrade": ("upgrade_media.py", "re-pull course images from the original .pptx (keeps ids)"),
     "media": ("extract_media.py", "courseware pages / photos / video frames -> media/ + manifest"),
     "imagecheck": ("check_media.py", "media gate: provenance and resolution (7 rules)"),
+    "exportimg": ("export_docx_images.py", "export a DOCX's pictures at original bytes (never re-encoded)"),
 }
 
 DEMO_MD = """# 光合作用这一节课，我们关灯十分钟

@@ -46,6 +46,10 @@ Rules:
 
 有 `error` 就不能按原样发：缺声明、越字数红线、没有作者身份、成组笔记标题重复。`--fix` 只修机械类（下标、`mL`、中文标点、图片括号），写新文件，不改散文；`--ignore CODE` 必须在门禁报告里写明理由。
 
+## Stage 4a · Deliver the pictures themselves (`export_docx_images.py`)
+
+A DOCX keeps the original image bytes; what destroys quality is copying a picture out of Word, because the clipboard carries a screen-resolution bitmap. `export_docx_images.py -d deck.docx -o 配图-原图` writes every picture back out at its original bytes, in body order, with a `配图清单.md` (pixels, display width, effective DPI). Publish by dragging those files; never paste from the document.
+
 ## Stage 4 · Tone gate (`check_tone.py`, 24 rules)
 
 **In:** the same targeting flags, plus `--dir`, `--json`, `--strict`.

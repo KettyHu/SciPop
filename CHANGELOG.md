@@ -23,6 +23,11 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 - **Default is no AI imagery.** Photos, courseware captures and own diagrams are the norm; a generated image is an exception that a reader must be able to spot in the caption and that never stands in as a cover. The pack template's blanket "some material is AI-generated" line is replaced by an explicit "no AI images used; any exception is labelled". `media-pipeline.md` gains a provenance section, and the checklist, Xiaohongshu cover/body steps, `content-pack.md` delivery checks and `SKILL.md` hard-limit table carry the same rule.
   默认不用 AI 图：实拍、课件截图、自绘三种为主；生成图是例外，读者必须能在图注一眼看到，且不能当封面。模板里原来那句「部分素材由 AI 生成」改成「未使用 AI 生成图片，如有例外已标注」；`media-pipeline.md` 新增来源口径，清单、小红书封面与配图步、交付自检、`SKILL.md` 硬约束表同步。
 
+## [1.3.8] — 2026-12-09
+
+- **Never copy pictures out of Word.** A DOCX stores the original bytes — `add_picture(path, width=Cm(...))` only sets the display width — yet copying a picture from Word and pasting it into a WeChat or Xiaohongshu editor yields a screen-resolution bitmap (a 12 cm picture becomes roughly 454 px), which looks blurred no matter how sharp the source was. New `scripts/export_docx_images.py` walks the finished DOCX in body order and exports every picture at its original bytes into `配图-原图/` (`01.jpg`, `02.png`, …) with a `配图清单.md` listing pixels, display width and effective DPI. `--min-dpi` (default 150) returns exit code 2 when a picture cannot hold up at the size it is shown; `--json` and `--selftest` (9 assertions) included. The rule is now in the hard-constraint table, `media-pipeline.md` ("把图原样交出去") and `checklist.md`.
+  图片一律按原字节交付：新增 `export_docx_images.py`，从成稿 docx 按正文顺序导出原图，并给出像素／显示宽度／有效 dpi；粘贴式取图会掉到屏幕分辨率，所以交付走文件，不走剪贴板。
+
 ## [1.3.7] — 2026-12-09
 
 ### Added · 新增

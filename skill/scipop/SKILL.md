@@ -68,6 +68,7 @@ Chinese output is the default because the target formats are Chinese-language. T
 | 黄金时段 | 19:00–23:00，或 8:00–9:30 | 无强制，配合群发通知 |
 | 去 AI 味 | 第一人称、短句、具体踩坑；**生成时就说人话**，成稿只删套话与伪诗意句 | 现场细节开场；小标题不同构；段尾不上价值；「未来可期/无限可能/直接放在这里/一节课告诉你」禁用 |
 | 交付形态 | **每条笔记一份 .docx + 一个配图文件夹**（文字 + 该篇全部图） | 整篇 .docx + 图片内嵌；不交 Markdown |
+| 图片交付 | 图一律**原字节**：文件夹里的原图或 `配图-原图/`（`export_docx_images.py` 导出）；发布拖文件，不从 Word 复制图片、不让编辑器再压一次 | 同左 |
 
 公众号正文五段式：**问好 → 本期主题概括 → 课堂理论（按授课章节）→ 课堂实验（步骤 + 规范与注意事项 + 成果展示多图 + 实验总结）→ 结语（点评/总结 + 下期预告）**。实验总结要写清成功或失败的原因、合理推论和解决方式——这是教学记录区别于普通科普号的关键段落，不能省，也不能由 AI 代写。
 
@@ -131,6 +132,7 @@ python scripts/build_content_pack.py -f pack.md -o 发布包-主题.docx \
 - 抽不出的（纯文字页、矢量图表）就留灰色提示位，写清楚要拍什么/截哪一页，不拿不相干的图凑数。
 - 视频不能嵌进 Word，只在「（视频：文件名）」注明，帧图（`@vd-01f1`）可当参考配图。
 - 图注和图片绑定、居中排版，构建日志会打 `images 9/9 · missing 0`；详见 `references/media-pipeline.md`。
+- **图要原样交出去**：`python scripts/export_docx_images.py -d 成稿.docx -o 配图-原图` 把成稿里的图按正文顺序导出成 `01.jpg / 02.png …`（字节与原图一致，不缩放、不重编码），并生成 `配图清单.md`。发布时**拖文件**进编辑器；**不要从 Word 里 Ctrl+C 图片再粘**——剪贴板给的是屏幕分辨率位图（12 cm 宽只有约 454 px），粘到公众号／小红书一定糊。
 
 ## 去 AI 味：口语化放在生成前，成稿只做减法
 
@@ -180,7 +182,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 6. **去 AI 味**：写第一稿时就把 `references/human-signal.md` 的「生成前置 11 条」当指令（第一人称、短句、每段一个新事实、emoji 按语义少量、不用指令腔、语气可以暖），成稿后只做减法：删套话、删 T-021 伪诗意空镜句、删无信息段。跑 `python scripts/check_tone.py -p <平台> -f 成稿.md`，error 必须 0、T-021 清零，其余 warn 逐条判断并记录保留理由。不重写句子，不动事实、数字、术语、图片位、声明、留空总结。
 7. **过合规**：套 `references/compliance.md` 的声明模板，逐项过 `references/checklist.md`。
 7b. **文献核对（科学轨，含科学主张时必做）**：按 `references/science-track.md` 做四轮概念检测；先完成主张抽取、缺参考标记与候选方向脚手架，再**询问作者是否开启 PubMed 检索**——同意且连接器可用才走 MCP 检索匹配；拒绝或连接器不可用则留 `unverified` 走手动自查。落 `references.json`，跑 `python scripts/check_references.py -f 成稿.md -r references.json`；用 `build_reference_excel.py` 出 reference Excel。存疑表述进「作者待确认清单」，技能侧不改写事实层；类比 / 概念讲解句按 `references/concept-analogy-map.md` 过四问，配图按图片准确性清单核对。**发布前必须提醒作者**：逐条点开链接，把原文相符句与社媒语句逐字核对一致，再勾原创声明。文学性表达走 `references/literature-track.md`。
-8. **机器三检**（合规 `check_post.py` v2.2：纯标准库、**75 条规则**、退出码 0/1/2、支持 --fix；人感 `check_tone.py` v1.2：**22 条规则**；素材 `check_media.py` v1.0：**6 条规则**，查 AI 图是否标注）：
+8. **机器三检**（合规 `check_post.py` v2.2：纯标准库、**75 条规则**、退出码 0/1/2、支持 --fix；人感 `check_tone.py` v1.4：**24 条规则**；素材 `check_media.py` v1.1：**7 条规则**，查 AI 图与低分辨率；配图 `export_docx_images.py` v1.0：把成稿里的图原样取出）：
 
    ```bash
    # 单篇：公众号
@@ -205,6 +207,9 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
    python scripts/check_media.py -m media/media_manifest.json
    python scripts/check_media.py -m media/media_manifest.json --no-ai
    python scripts/check_media.py -m media/media_manifest.json --backfill  # 旧清单按 kind 补 origin
+
+   # 配图：从成稿里原样导出，发布拖文件而不是从 Word 复制
+   python scripts/export_docx_images.py -d SciPop发布包-主题.docx -o 配图-原图
    ```
 
    其他可用参数：`--platform`（含中文别名）、`--file`/`-`（stdin）、`--title`/`--body`、`--collection`、`--dir`、`--json`、`--strict`、`--quiet`、`--suggest-footer`、`--fix`/`--out`、`--report`、`--ignore CODE`、`--list-rules`、`--explain CODE`、`--selftest`（8 用例 33 断言）。完整调用契约见 `references/check-post-api.md`；人感脚本参数与 JSON schema 见 `references/human-signal.md`。
@@ -240,6 +245,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 ## 参考文件
 
 - `references/content-pack.md`：Word 发布包规格（七块结构、字数红线、图片清单写法、构建命令、Markdown 解析规则）。
+- `scripts/export_docx_images.py`：从成稿 .docx 按正文顺序**原样导出配图**（不缩放、不重编码），产出 `配图-原图/` 与 `配图清单.md`（像素、显示宽度、有效 dpi、判断）；`--min-dpi`（默认 150）不达标返回 2，支持 `--json`、`--selftest`（9 条断言）。
 - `scripts/check_media.py`：素材来源门禁 v1.1，**7 条规则**（MED-001…007，含 MED-007 低分辨率提示：短边 <720 或宽 <1000 会糊），查 AI 图是否写模型、图注是否标「AI 生成」、`origin` 是否合法；`--no-ai` 严格禁 AI，`--backfill` 按 `kind` 给旧清单补 `origin`；只读 manifest，不碰图片。
 - `references/media-pipeline.md`：素材流水线（PDF/PPTX 抽图、照片转正去重、视频抽帧、按位配图、嵌图规则与版权自检）。
 - `references/human-signal.md`：**去 AI 味内嵌版 v2**（口语化前置 8 条、事后三种删除、伪诗意空镜句清单、平台口径、误判豁免、准出四条）。
@@ -266,6 +272,8 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 - `scripts/check_references.py`：文献引用门禁 v1.0，核对正文 `[R#]` 与清单一致性、字段齐全、未处置状态；退出码 0/1/2，支持 `--json --strict --allow-pending --selftest`。
 
 ## 变更记录
+
+- **2026-12-09（SciPop 1.3.8 · 图别从 Word 复制）**：新增 `scripts/export_docx_images.py`（v1.0，9 条断言）——从成稿 docx 按正文顺序**导出原字节图片**到 `配图-原图/`，附 `配图清单.md`（像素、显示宽度、有效 dpi、判断）。docx 里存的本来就是原图，糊的是交付动作：Word 里 Ctrl+C 图片给的是屏幕分辨率位图，12 cm 宽约 454 px。`media-pipeline.md` 增设「把图原样交出去」，`checklist.md`、硬约束表同步；另校正过期条数（人感 24 条、素材 7 条）。
 
 - **2026-12-09（SciPop 1.3.7 · 图片不糊）**：图片一律按原像素交付。`extract_media.py` 同目录有同名 `.pptx` 就优先用它（PDF 是压缩导出版，抽出来铺满版面会糊），照片按原始字节复制、不再重存 JPEG，视频帧按原生分辨率抽；新增 `scripts/upgrade_media.py` 把旧清单按页/片号对回原始 pptx（id 不变）；`check_media.py` v1.1 新增 `MED-007`（短边 <720 或宽 <1000 提示会糊），7 条规则、14 条断言；`build_xhs_notes.py` 重建前清空 `配图/`，不再留新旧两份。
 - **2026-12-09（SciPop 1.3.6 · 语气别太硬）**：`T-020` 拆开 emoji 与感叹号，只抓 emoji 密度和连串「！！」，单个感叹号不再计入；`check_tone.py` v1.4、**24 条**、26 条断言；新增 `T-024`（info）「硬否定扎堆」——每 300 字超过 3 处「别／不要／不能／禁止」且不是安全操作句时提示，改法留余地。`human-signal.md` 生成前置扩到 11 条（英文摘要同步），允许感叹号、波浪线、语气词与颜文字，命令句只在安全提示保留；`SKILL.md`、`checklist.md` 同步。
