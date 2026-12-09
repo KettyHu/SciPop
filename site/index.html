@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SciPop">
 <meta property="og:title" content="SciPop · 一节课上完，稿子也该有了">
-<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），75 条合规、22 条语气、6 条图片素材检查。">
+<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），75 条合规、23 条语气、6 条图片素材检查。">
 <meta property="og:url" content="https://kettyhu.github.io/SciPop/">
 <meta property="og:image" content="https://kettyhu.github.io/SciPop/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
@@ -144,7 +144,7 @@
       <ul class="plain-list">
         <li><b>抽图</b><span>PDF/PPTX 每页出图，照片旋正去重复，视频抽帧。</span></li>
         <li><b>配位</b><span>写 <code>（图片：图注｜@p001-1）</code>，出稿时换成文件并编号。</span></li>
-        <li><b>检查</b><span>75 条合规、22 条语气、6 条图片素材，各自返回退出码。</span></li>
+        <li><b>检查</b><span>75 条合规、23 条语气、6 条图片素材，各自返回退出码。</span></li>
         <li><b>出包</b><span>Word 加一份 manifest，记着每张图从哪来。</span></li>
       </ul>
     </div>
@@ -177,7 +177,7 @@
       <li>
         <p class="step-no">04</p>
         <h3>过语气</h3>
-        <p>22 条规则，只标问题位置，不改写。口语化在生成时写进去，成稿只删套话、伪诗意句和无信息段；人感分只作参考。改写最容易把声明和图片位删掉，所以从不交给模型重写。</p>
+        <p>23 条规则，只标问题位置，不改写。口语化在生成时写进去，成稿只删套话、伪诗意句和无信息段；人感分只作参考。改写最容易把声明和图片位删掉，所以从不交给模型重写。</p>
       </li>
       <li>
         <p class="step-no">05</p>
@@ -204,7 +204,7 @@
 <span class="ok">结论 PASS（error 0 / warn 2 / info 1）</span></pre>
       </article>
       <article class="gate">
-        <header><span class="tag">GATE 2</span><h3>语气</h3><p class="en">check_tone.py · 22 rules</p></header>
+        <header><span class="tag">GATE 2</span><h3>语气</h3><p class="en">check_tone.py · 23 rules</p></header>
         <p>抓套话开场、抽象大词、假深刻、强行升华、段落一样长、通篇没有一个具体事实。只诊断，改不改你定。老师真会用的设问句不算模板。</p>
 <pre class="term small"><span class="dim">语气 · wechat · article.md</span>
 人感分 96 / 100 · 模板句 0.4 / 100 字
@@ -314,7 +314,7 @@ python cli/scipop.py selftest</code>
     <div class="maker-grid">
       <div class="maker-text">
         <p>我是 KettyHu，广州外国语学校 AP&amp;AL 的 EBC 生化社社长，喜欢生物。GitHub 账号是 <a href="https://github.com/KettyHu" rel="noopener">KettyHu</a>，这个项目也放在那里。</p>
-        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 75 条加 22 条。</p>
+        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 75 条加 23 条。</p>
         <p>代码和文档有 AI 帮忙写。哪部分由 AI 起草、哪些数字是人工核过，README 和页脚都写清楚了。</p>
         <p>写过一篇长文，把上面的流程拆开讲：<a href="./guide/">科学课怎么写进公众号和小红书</a>。</p>
       </div>

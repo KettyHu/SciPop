@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.2
+SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.3
 ===============================================
 
 把《SciPop》内嵌的「去 AI 味」规则做成机器可跑的版本：只查读起来像模型写的
@@ -18,7 +18,7 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.2
 4. 退出码与 check_post.py 一致：0=通过，1=有 error（--strict 时含 warn），2=参数/IO 错误。
 5. 不改写正文：本脚本只出诊断。改写由模型按 references/human-signal.md 执行。
 
-规则总览（22 条，四档）
+规则总览（23 条，四档）
 ------------------------
   T-001  error  时代背景套话开场（随着…的发展 / 在这个…的时代 / 众所周知）
   T-002  warn   三段式连接词成组（首先…其次…最后 / 一方面…另一方面）
@@ -42,6 +42,7 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.2
   T-020  info   emoji 或感叹号堆砌（每 200 字 >3 个；只管堆，不禁用）
   T-021  warn   伪诗意空镜句（就直接放在这里 / 一节课告诉你 / 故事从这里开始）
   T-022  info   小红书通篇无 emoji（≥100 字且 0 个，提示补 1–3 个语义 emoji）
+  T-023  warn   指令腔（一条条过 / 给你们看 / 别自己加，像教程脚本）
 
 口径（v1.1 起）
 ---------------
@@ -82,7 +83,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional
 
-VERSION = "1.2"
+VERSION = "1.3"
 TOOL = "scipop-check-tone"
 
 PLATFORMS = ("wechat", "xiaohongshu", "video", "bilibili")
@@ -195,6 +196,18 @@ POETIC_EMPTY = [
     r"答案(就)?藏在[^。，！？]{0,10}(里|中)[。，,]?$",
 ]
 
+# T-023 指令腔：指挥读者、复述步骤、替读者做决定的说法
+IMPERATIVE_TONE = [
+    r"一条(条|条地)(过|看|讲|说|捋|走)",
+    r"逐条(过|看|讲|说|捋)",
+    r"给(你|你们|大家|各位)(看|讲|说|过)一?[下遍]?",
+    r"别自己(加|猜|改|编|脑补|乱)",
+    r"不要自己(加|猜|改|编|脑补)",
+    r"手把手(教|带)你",
+    r"跟我(一起)?(过|做|走)一遍",
+    r"下面(我|我们)?(一条条|逐条|挨个)",
+]
+
 # 受保护、不参与扫描的行（事实与格式不能当 AI 味改）
 PROTECTED_LINE = re.compile(
     r"^(：{0,2})?(作者[:：]|原创声明|声明|（图片|（视频|图片位|标签[:：]|"
@@ -300,6 +313,10 @@ _r("T-022", "info", "小红书通篇无 emoji",
    "小红书正文 100 字以上却一个 emoji 都没有，读起来偏硬、像通稿。"
    "这条只提示，不要求硬加",
    "在标题尾、分点开头或互动句补 1–3 个与语义相关的 emoji（别过量）")
+_r("T-023", "warn", "指令腔",
+   "「一条条过」「给你们看」「别自己乱加」这类句子在指挥读者、复述任务步骤，"
+   "像教程脚本不像人在讲自己做过的事",
+   "改成第一人称叙述：我按顺序试了一遍 / 这张是当时的成品 / 我一开始想自己调")
 
 
 # ---------------------------------------------------------------------------
@@ -640,6 +657,13 @@ def check(text: str, platform: str) -> Report:
             add("T-021", snippet(scan, m.start(), m.end()), m.start())
             break
 
+    # ---- T-023 指令腔
+    for pat in IMPERATIVE_TONE:
+        m = re.search(pat, scan)
+        if m:
+            add("T-023", snippet(scan, m.start(), m.end()), m.start())
+            break
+
     # ---- T-022 小红书通篇无 emoji（反向提示：不是禁用，是别一个都不放）
     if normalize_platform(platform) == "xiaohongshu" and cjk >= 100 and emoji == 0:
         add("T-022", f"{cjk} 字、emoji 0 个", 0,
@@ -798,6 +822,14 @@ def selftest() -> int:
                        "脱模别硬抠，边缘没凝固就会缺角。你们组用的什么模具？", "xhs")
     expect("有 emoji 不触发 T-022", "T-022" not in {i.code for i in with_emoji.issues},
            str([i.code for i in with_emoji.issues]))
+
+    # 指令腔：像教程脚本的句子要抓
+    bossy = check("下面我把步骤一条条过一遍，给你们看成品，别自己乱加精油。", "wechat")
+    expect("指令腔触发 T-023", "T-023" in {i.code for i in bossy.issues},
+           str([i.code for i in bossy.issues]))
+    normal = check("我按顺序试了一遍，先把蜡化开再滴精油，中间还洒了一点。", "wechat")
+    expect("正常叙述不触发 T-023", "T-023" not in {i.code for i in normal.issues},
+           str([i.code for i in normal.issues]))
 
     rep2 = check(CLEAN_SAMPLE, "wechat")
     expect("人写样稿无 error", rep2.count("error") == 0, rep2.verdict)

@@ -1,6 +1,6 @@
 # 去 AI 味（SciPop 版 Human Signal）v2
 
-**In English.** The de-AI-tone layer, v2. It no longer runs a "diagnose → rewrite" loop, because rewriting is what made drafts sound fake: to avoid templates the model adds metaphors, aphorisms and parallel clauses. Colloquial voice is now written into the generation prompt (9 front-loading rules), and the finished draft is only trimmed: delete filler openers, delete pseudo-poetic zero-information sentences (`T-021`), delete paragraphs with no new fact. Rewriting sentences, adding imagery, or touching numbers and scientific claims is forbidden. Emoji get one of those rules: 2–5 semantic ones in a Xiaohongshu body, 0–2 in a WeChat article, never a decorative string. The machine check `check_tone.py` v1.2 has 22 rules; its score is advisory only and no longer a release gate.
+**In English.** The de-AI-tone layer, v2. It no longer runs a "diagnose → rewrite" loop, because rewriting is what made drafts sound fake: to avoid templates the model adds metaphors, aphorisms and parallel clauses. Colloquial voice is now written into the generation prompt (10 front-loading rules), and the finished draft is only trimmed: delete filler openers, delete pseudo-poetic zero-information sentences (`T-021`), delete paragraphs with no new fact. Rewriting sentences, adding imagery, or touching numbers and scientific claims is forbidden. Emoji get one of those rules: 2–5 semantic ones in a Xiaohongshu body, 0–2 in a WeChat article, never a decorative string. The machine check `check_tone.py` v1.3 has 23 rules; its score is advisory only and no longer a release gate.
 
 本文件只管一件事：**让稿子读起来像人在讲实验，而不是像模型在表演。**
 
@@ -10,13 +10,13 @@
 
 | 阶段 | 做什么 | 不做什么 |
 |---|---|---|
-| 生成前 | 把下面「生成前置 9 条」直接写进写作指令，一次写出口语版 | 先写「标准稿」再指望后面改活 |
+| 生成前 | 把下面「生成前置 10 条」直接写进写作指令，一次写出口语版 | 先写「标准稿」再指望后面改活 |
 | 成稿后 | 只删：套话、伪诗意句、无信息段 | 重写句子、换词求优美、加比喻、加升华、调结构 |
 | 检查 | `check_tone.py` 只当雷达，命中先判断再决定删不删 | 按「改法」列逐条重写 |
 
 一句话：**口语化不用改，科学表述不能错，空话必须删。**
 
-## 生成前置 9 条（写进提示词，不是写进稿子）
+## 生成前置 10 条（写进提示词，不是写进稿子）
 
 1. 第一人称，写「我们组」「我」，不写「笔者」「本文将」。
 2. 句子短，一句一个意思；口语里能说的说法优先，允许「挺」「其实」「就」这类词。
@@ -29,6 +29,7 @@
 9. emoji 按语义放，不放装饰：小红书正文 2–5 个、标题最多 1 个，公众号正文 0–2 个；
    一处最多一个，放在分点开头、标题尾或互动句；不用连串（🌿✨💫）、不用与内容无关的彩虹星星撑气氛。
    判断标准是「删掉它读者会不会少一个信息」，会就留，不会就删。
+10. 不用指令腔：不写「一条条过」「给你们看」「别自己乱加」这类指挥读者、复述步骤的句子（T-023）；写自己当时做了什么、看到什么、哪里不懂。
 
 ## 事后只做三种删除
 
@@ -74,6 +75,7 @@
 | 这件事告诉我们/这说明了一个道理 | 把经验抽象成道理 | T-019 | 写这次改了什么操作 |
 | emoji 连串、每段都撒、与内容无关的装饰符号 | 符号代替情绪 | T-020 | 一处留一个语义相关的，其余删 |
 | 整篇一个符号都没有，像通稿 | 读感偏硬、像公文 | T-022（仅小红书） | 补 1–3 个语义相关的，不是硬凑 |
+| **一条条过 / 给你们看 / 别自己乱加 / 手把手教你** | **在指挥读者、复述任务步骤，像教程脚本** | **T-023** | **改成第一人称经历：我按顺序试了一遍、这张是当时的成品** |
 | **就直接放在这里 / 一节课告诉你 / 故事从这里开始 / 答案藏在…里** | **看着文艺，实际零信息，人机感最重** | **T-021** | **删，换成对象与动作** |
 
 机检只标剂量，不判真假：命中项先分「真模板 / 教学设问 / 引用 / 必要限定」四类，只处理第一类。

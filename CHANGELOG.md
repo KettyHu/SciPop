@@ -23,6 +23,18 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 - **Default is no AI imagery.** Photos, courseware captures and own diagrams are the norm; a generated image is an exception that a reader must be able to spot in the caption and that never stands in as a cover. The pack template's blanket "some material is AI-generated" line is replaced by an explicit "no AI images used; any exception is labelled". `media-pipeline.md` gains a provenance section, and the checklist, Xiaohongshu cover/body steps, `content-pack.md` delivery checks and `SKILL.md` hard-limit table carry the same rule.
   默认不用 AI 图：实拍、课件截图、自绘三种为主；生成图是例外，读者必须能在图注一眼看到，且不能当封面。模板里原来那句「部分素材由 AI 生成」改成「未使用 AI 生成图片，如有例外已标注」；`media-pipeline.md` 新增来源口径，清单、小红书封面与配图步、交付自检、`SKILL.md` 硬约束表同步。
 
+## [1.3.5] — 2026-12-09
+
+### Added · 新增
+
+- **Instruction-voice rule `T-023`.** Narrating the task back to the reader ("going through them one by one", "here, have a look", "don't add anything yourself") reads like a tutorial script, not like someone recalling their own afternoon. The linter now flags it as a warning; the fix is a first-person account of what was actually done. `check_tone.py` v1.3, 23 rules, 20 self-test assertions.
+  新增 `T-023`「指令腔」：把任务复述给读者（一条条过、给你们看、别自己乱加）读起来像教程脚本，不像人在讲自己做过的事。改法是回到第一人称、写当时真做了什么。linter v1.3，23 条，自测 20 条断言。
+
+### Changed · 调整
+
+- Generation prompt grows to 10 pre-rules (no instruction voice), the high-risk table gains a `T-023` row, and the pre-publish checklist gets the matching item.
+  生成前置扩到 10 条（不写指令腔），高危清单与发布前清单各补一项。
+
 ## [Unreleased]
 
 - （无） · none

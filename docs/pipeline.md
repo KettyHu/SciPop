@@ -46,7 +46,7 @@ Rules:
 
 有 `error` 就不能按原样发：缺声明、越字数红线、没有作者身份、成组笔记标题重复。`--fix` 只修机械类（下标、`mL`、中文标点、图片括号），写新文件，不改散文；`--ignore CODE` 必须在门禁报告里写明理由。
 
-## Stage 4 · Tone gate (`check_tone.py`, 22 rules)
+## Stage 4 · Tone gate (`check_tone.py`, 23 rules)
 
 **In:** the same targeting flags, plus `--dir`, `--json`, `--strict`.
 **Out:** `human_score` (advisory), `ai_density`, findings `T-001`…`T-022`; exit `0/1/2`.
