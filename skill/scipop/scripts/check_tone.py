@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.1
+SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.2
 ===============================================
 
 把《SciPop》内嵌的「去 AI 味」规则做成机器可跑的版本：只查读起来像模型写的
@@ -18,7 +18,7 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.1
 4. 退出码与 check_post.py 一致：0=通过，1=有 error（--strict 时含 warn），2=参数/IO 错误。
 5. 不改写正文：本脚本只出诊断。改写由模型按 references/human-signal.md 执行。
 
-规则总览（21 条，四档）
+规则总览（22 条，四档）
 ------------------------
   T-001  error  时代背景套话开场（随着…的发展 / 在这个…的时代 / 众所周知）
   T-002  warn   三段式连接词成组（首先…其次…最后 / 一方面…另一方面）
@@ -39,13 +39,14 @@ SciPop 去 AI 味自检 / 本课程 de-AI-tone linter  v1.1
   T-017  warn   三连排比（更…更…更 / 是…是…是 / 让…让…让）
   T-018  info   过渡句公式化（接下来，我们将 / 下面让我们 / 首先来看）
   T-019  warn   空转判断（这件事告诉我们 / 由此可见 / 这说明了一个道理）
-  T-020  info   emoji 或感叹号充当情绪（每 200 字 >3 个，靠符号撑气氛）
+  T-020  info   emoji 或感叹号堆砌（每 200 字 >3 个；只管堆，不禁用）
   T-021  warn   伪诗意空镜句（就直接放在这里 / 一节课告诉你 / 故事从这里开始）
+  T-022  info   小红书通篇无 emoji（≥100 字且 0 个，提示补 1–3 个语义 emoji）
 
 口径（v1.1 起）
 ---------------
 人感分只作参考，不拦发布：拦发布的只有 error，warn 需人判。
-口语化、短句、第一人称、少量感叹号都是正常写法，不算 AI 味；
+口语化、短句、第一人称、按语义放的少量 emoji 都是正常写法，不算 AI 味；
 真正要改的是套话、假深刻、堆砌大词，以及 v1.1 新增的伪诗意空镜句。
 
 快速用法
@@ -68,7 +69,7 @@ JSON schema
     issues:[{code,level,message,fix,evidence,section}] }
   --dir 模式另加 mode:"dir"、files:[…单篇对象…]。
 
-作者：SciPop 社媒工具（团队内部文件，禁止外传）
+作者：SciPop 社媒工具（社团内部文件，禁止外传）
 """
 
 from __future__ import annotations
@@ -81,7 +82,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional
 
-VERSION = "1.1"
+VERSION = "1.2"
 TOOL = "scipop-check-tone"
 
 PLATFORMS = ("wechat", "xiaohongshu", "video", "bilibili")
@@ -287,13 +288,18 @@ _r("T-018", "info", "过渡句公式化",
 _r("T-019", "warn", "空转判断",
    "这件事告诉我们/这说明了一个道理，把具体经验抽象成道理",
    "把「道理」换成这次到底改了什么操作")
-_r("T-020", "info", "符号充当情绪",
-   "每 200 字超过 3 个 emoji 或感叹号，靠符号撑气氛",
-   "保留与语义相关的少量，其余换成陈述句")
+_r("T-020", "info", "符号堆砌",
+   "每 200 字超过 3 个 emoji 或感叹号，靠符号撑气氛。注意：这条只管「堆」，"
+   "不管「用」——一处分点一个 emoji 是正常写法",
+   "保留与语义相关的，删掉连串和每段都有的")
 _r("T-021", "warn", "伪诗意空镜句",
    "「就直接放在这里」「一节课告诉你」这类句子看着文艺，实际没给任何信息，"
    "是最重的「人机感」来源",
    "换成具体的对象与动作：谁做了什么、看到什么、数字是多少")
+_r("T-022", "info", "小红书通篇无 emoji",
+   "小红书正文 100 字以上却一个 emoji 都没有，读起来偏硬、像通稿。"
+   "这条只提示，不要求硬加",
+   "在标题尾、分点开头或互动句补 1–3 个与语义相关的 emoji（别过量）")
 
 
 # ---------------------------------------------------------------------------
@@ -634,6 +640,11 @@ def check(text: str, platform: str) -> Report:
             add("T-021", snippet(scan, m.start(), m.end()), m.start())
             break
 
+    # ---- T-022 小红书通篇无 emoji（反向提示：不是禁用，是别一个都不放）
+    if normalize_platform(platform) == "xiaohongshu" and cjk >= 100 and emoji == 0:
+        add("T-022", f"{cjk} 字、emoji 0 个", 0,
+            "读感偏硬：可在标题尾、分点开头或互动句补 1–3 个语义相关的 emoji")
+
     # ---- 统计与打分
     rep.stats = Stats(
         cjk=cjk,
@@ -771,6 +782,22 @@ def selftest() -> int:
     plain = check("这节课我们把大豆蜡和白蜂蜡按 8:2 称好，隔水加热到没有颗粒。", "xhs")
     expect("正常口语句不触发 T-021", "T-021" not in {i.code for i in plain.issues},
            str([i.code for i in plain.issues]))
+
+    # 小红书一个 emoji 都没有：提示补，但不拦发布
+    bare = check("这周社课做扩香石，大豆蜡和白蜂蜡按 8:2 称好，隔水加热到没有颗粒，"
+                 "降温到六十度左右再滴精油，色素一滴就够，搅匀倒模，等十五分钟脱模。"
+                 "脱模别硬抠，边缘没凝固就会缺角；倒模时手别贴模具边，蜡液温度不低。"
+                 "成品摆出来颜色挺好看，湖蓝、薄荷绿、淡粉各做了一块。你们组用的什么模具？", "xhs")
+    expect("无 emoji 触发 T-022", "T-022" in {i.code for i in bare.issues},
+           str([i.code for i in bare.issues]))
+    expect("T-022 是 info 不拦发布", bare.exit_code() == 0, bare.verdict)
+
+    # 放了语义 emoji 不应再被提示
+    with_emoji = check("这周社课做扩香石 🌿 大豆蜡和白蜂蜡按 8:2 称好，隔水加热到没有颗粒，"
+                       "降温到六十度左右再滴精油，搅匀倒模，等十五分钟脱模。"
+                       "脱模别硬抠，边缘没凝固就会缺角。你们组用的什么模具？", "xhs")
+    expect("有 emoji 不触发 T-022", "T-022" not in {i.code for i in with_emoji.issues},
+           str([i.code for i in with_emoji.issues]))
 
     rep2 = check(CLEAN_SAMPLE, "wechat")
     expect("人写样稿无 error", rep2.count("error") == 0, rep2.verdict)

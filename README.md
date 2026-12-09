@@ -20,7 +20,7 @@ SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众
 ```
 courseware ─┐
 photos     ─┼─► media + manifest ─► draft ─► compliance gate ─► tone gate ─► reference gate ─► pack.docx
-video      ─┘                                    75 rules         21 rules        citation check
+video      ─┘                                    75 rules         22 rules        citation check
 ```
 
 **Contents · 目录**
@@ -132,7 +132,7 @@ python cli/scipop.py media --course slides.pdf --course slides.pptx \
 python cli/scipop.py lint -p wechat -f article.md
 python cli/scipop.py lint -p xhs -f notes.md --collection
 
-# 4. tone gate, 21 rules
+# 4. tone gate, 22 rules
 python cli/scipop.py tone -p wechat -f article.md
 python cli/scipop.py tone -p xhs --dir ./notes
 
@@ -156,11 +156,11 @@ All three are standard library only, deterministic, and callable from CI or a sh
 
 **Gate 1: compliance** (`check_post.py`, 75 rules). Groups: `TXT` 24, `W` 24, `X` 20, `V` 4, `COL` 3. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. Since 1.3.1 the WeChat article has no abstract block, no student name may appear anywhere (the byline carries a role only), and every section heading starts with `01`/`02`/`03` with a blank line between sections (`W-FMT-001` error, `W-FMT-002` warn). `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
 
-**Gate 2: tone** (`check_tone.py`, 21 rules, `T-001` to `T-021`). It diagnoses and never rewrites. It flags template openers, abstract nouns standing in for content, fake depth, forced uplift, decorative metaphor, paragraphs that all have the same length, drafts with no factual anchor, and — new in 1.3.2 — pseudo-poetic zero-information lines such as "just put it right here" or "one lesson tells you" (`T-021`). Colloquial voice is written in at generation time; the finished draft is only trimmed. The 0–100 human score is advisory and no longer a release gate.
+**Gate 2: tone** (`check_tone.py`, 22 rules, `T-001` to `T-022`). It diagnoses and never rewrites. It flags template openers, abstract nouns standing in for content, fake depth, forced uplift, decorative metaphor, paragraphs that all have the same length, drafts with no factual anchor, and — since 1.3.2 — pseudo-poetic zero-information lines such as "just put it right here" or "one lesson tells you" (`T-021`). Since 1.3.3 it reads emoji both ways: a pile-up is a finding (`T-020`), and a Xiaohongshu body of 100+ characters with none at all gets an advisory nudge (`T-022`) — emoji are supposed to be used, not banned and not sprinkled. Colloquial voice is written in at generation time; the finished draft is only trimmed. The 0–100 human score is advisory and no longer a release gate.
 
 **门禁一：合规**（`check_post.py`，75 条）。分组为 `TXT` 24、`W` 24、`X` 20、`V` 4、`COL` 3，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。1.3.1 起公众号不再写摘要、稿件里不出现任何学生姓名（署名只留身份）、每章小标题以 `01`/`02`/`03` 开头并逐章空行（`W-FMT-001` error、`W-FMT-002` warn）。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
 
-**门禁二：人感**（`check_tone.py`，21 条，`T-001`…`T-021`）。只诊断，不改写。它抓模板开场、拿抽象大词充内容、假深刻、强行升华、装饰性比喻、段落长度过于均匀、通篇没有事实锚点，以及 1.3.2 新增的伪诗意空镜句（「就直接放在这里」「一节课告诉你」，`T-021`）。口语化在生成时就写好，成稿只做减法；人感分只作参考，不再作为发布门槛。老师真会用的设问句不算模板。
+**门禁二：人感**（`check_tone.py`，22 条，`T-001`…`T-022`）。只诊断，不改写。它抓模板开场、拿抽象大词充内容、假深刻、强行升华、装饰性比喻、段落长度过于均匀、通篇没有事实锚点，以及 1.3.2 新增的伪诗意空镜句（「就直接放在这里」「一节课告诉你」，`T-021`）。1.3.3 起 emoji 双向管：堆砌算问题（`T-020`），小红书正文 100 字以上一个都没有则给提示（`T-022`）——emoji 要善用，不是禁用，也不是撒满。口语化在生成时就写好，成稿只做减法；人感分只作参考，不再作为发布门槛。老师真会用的设问句不算模板。
 
 **Gate 3: references** (`check_references.py`; workbook by `build_reference_excel.py`). For drafts carrying scientific claims, it checks that every in-text `[R#]` resolves to a reference row, each row has paper, source link, original matching sentence and social-media claim, and no `unverified` / `conflict` row ships unresolved. Literature comes from a real PubMed MCP search or a first-hand courseware / textbook source; titles, links, identifiers and quotes are never fabricated. The pack ships a `reference-{topic}.xlsx`, and the author must reopen each source link and match it against the draft word by word before ticking originality.
 

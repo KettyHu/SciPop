@@ -2,6 +2,15 @@
 
 Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entries are bilingual so both audiences can read the history. Bump magnitude and per-change steps are defined in `docs/versioning.md`.
 
+## [1.3.3] — 2026-12-09
+
+### Changed · 调整
+
+- **Emoji get used, not banned.** The tone linter now reads emoji both ways. `T-020` was renamed "符号堆砌" and keeps its single job — flag a pile-up of more than three emoji or exclamation marks per 200 characters. A new advisory `T-022` (info, Xiaohongshu only) nudges when a body of 100+ characters contains no emoji at all, because a note with none reads like a press release with the tone taken out; it never blocks delivery. Self-test grows to 18 assertions and the rule count to 22 (linter v1.2).
+  emoji 从「尽量避免」改成「善用但不乱用」：`T-020` 改名「符号堆砌」，只抓每 200 字超过 3 个的堆砌；新增 `T-022`（info，仅小红书）——正文 100 字以上一个 emoji 都没有时提示补 1–3 个语义相关的，不拦发布。自测 18 条断言，规则总数 22 条（linter v1.2）。
+- **Where the numbers live.** Xiaohongshu body 2–5 emoji, title at most 1; WeChat body 0–2, title none. One emoji per spot, placed at a bullet head, a caution, or the closing question; no runs like 🌿✨💫 and no decorative symbols that carry no meaning. The generation prompt grew from 8 front-loading rules to 9, the "never add emoji" ban became "never sprinkle emoji", and the platform notes, `SKILL.md` hard-limit table, workflow steps and pre-publish checklist all carry the same wording.
+  口径落到文档：小红书正文 2–5 个、标题最多 1 个，公众号正文 0–2 个、标题不用；一处最多一个，放在分点开头、注意项或互动句，禁止连串与无关装饰符号。生成前置由 8 条扩到 9 条，「禁止加 emoji」改成「禁止撒 emoji」，`SKILL.md`、平台口径、流程与发布前清单同步。
+
 ## [Unreleased]
 
 - （无） · none
