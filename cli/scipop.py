@@ -40,8 +40,9 @@ COMMANDS = {
     "pack": ("build_content_pack.py", "Markdown pack -> multi-section DOCX"),
     "article": ("build_article_docx.py", "single WeChat article -> DOCX with figures"),
     "notes": ("build_xhs_notes.py", "Xiaohongshu notes -> one folder per note (DOCX + images)"),
+    "upgrade": ("upgrade_media.py", "re-pull course images from the original .pptx (keeps ids)"),
     "media": ("extract_media.py", "courseware pages / photos / video frames -> media/ + manifest"),
-    "imagecheck": ("check_media.py", "media provenance gate: AI images must be labelled (6 rules)"),
+    "imagecheck": ("check_media.py", "media gate: provenance and resolution (7 rules)"),
 }
 
 DEMO_MD = """# 光合作用这一节课，我们关灯十分钟

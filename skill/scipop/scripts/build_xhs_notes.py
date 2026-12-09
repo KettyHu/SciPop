@@ -76,6 +76,18 @@ def clean_heading(heading: str) -> str:
     return h or "笔记"
 
 
+def clear_images(folder: str) -> int:
+    """Drop old copies so a rebuild never leaves two versions of one picture."""
+    if not os.path.isdir(folder):
+        return 0
+    removed = 0
+    for name in os.listdir(folder):
+        if os.path.splitext(name)[1].lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+            os.remove(os.path.join(folder, name))
+            removed += 1
+    return removed
+
+
 def parse_note(heading: str, body: str) -> dict:
     note = {"heading": heading, "title": "", "author": "", "decl": "",
             "publish": "", "tags": "", "images": [], "paras": []}
@@ -233,6 +245,7 @@ def build_docx(note: dict, out_path: str, author: str) -> tuple[int, int, list[s
 
 def copy_images(note: dict, img_dir: str) -> tuple[int, list[str]]:
     os.makedirs(img_dir, exist_ok=True)
+    clear_images(img_dir)
     copied = 0
     miss: list[str] = []
     for idx, (ref, desc) in enumerate(note["images"], start=1):

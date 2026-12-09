@@ -166,9 +166,9 @@ All three are standard library only, deterministic, and callable from CI or a sh
 
 **门禁三：文献**（`check_references.py`；对照表由 `build_reference_excel.py` 生成）。含科学主张的稿件，正文 `[R#]` 都能解析到清单行；每行有论文、原文链接、原文相符句与社媒语句；`unverified` / `conflict` 未处置不能发布。文献必须来自真实 PubMed 检索或一手课件 / 教材来源，标题、链接、标识符、引文一律不得编造。随包交 `reference-{主题}.xlsx`；发布前作者逐条点开链接，与稿件逐字核对一致，再勾原创声明。
 
-**Gate 4: images** (`check_media.py`, 6 rules, `MED-001`…`MED-006`). Published images are real photos, courseware captures, video frames or own diagrams; an AI-generated image is an exception that must carry the model name in its caption ("AI 生成：<model>") and in the manifest's `ai_model`. `--no-ai` forbids AI images outright, `--backfill` fills `origin` on older manifests. The checker reads only the manifest, never the pixels.
+**Gate 4: images** (`check_media.py`, 7 rules, `MED-001`…`MED-007`). Published images are real photos, courseware captures, video frames or own diagrams; an AI-generated image is an exception that must carry the model name in its caption ("AI 生成：<model>") and in the manifest's `ai_model`. `--no-ai` forbids AI images outright, `--backfill` fills `origin` on older manifests. The checker reads only the manifest, never the pixels.
 
-**门禁四：图片**（`check_media.py`，6 条，`MED-001`…`MED-006`）。发布用图只收课堂实拍、课件/教材截图、视频帧、自绘示意；AI 生成图是例外，必须同时满足图注写「AI 生成：{模型名}」、manifest 里 `ai_model` 写同一个模型，且不拿它当封面。`--no-ai` 严格模式直接禁 AI 图，`--backfill` 给旧清单按 `kind` 补 `origin`。检查器只读清单，不碰图片本身。
+**门禁四：图片**（`check_media.py`，7 条，`MED-001`…`MED-007`）。发布用图只收课堂实拍、课件/教材截图、视频帧、自绘示意；AI 生成图是例外，必须同时满足图注写「AI 生成：{模型名}」、manifest 里 `ai_model` 写同一个模型，且不拿它当封面。`--no-ai` 严格模式直接禁 AI 图，`--backfill` 给旧清单按 `kind` 补 `origin`。检查器只读清单，不碰图片本身。
 
 A run on a real draft looks like this:
 

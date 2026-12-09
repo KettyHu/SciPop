@@ -23,6 +23,13 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 - **Default is no AI imagery.** Photos, courseware captures and own diagrams are the norm; a generated image is an exception that a reader must be able to spot in the caption and that never stands in as a cover. The pack template's blanket "some material is AI-generated" line is replaced by an explicit "no AI images used; any exception is labelled". `media-pipeline.md` gains a provenance section, and the checklist, Xiaohongshu cover/body steps, `content-pack.md` delivery checks and `SKILL.md` hard-limit table carry the same rule.
   默认不用 AI 图：实拍、课件截图、自绘三种为主；生成图是例外，读者必须能在图注一眼看到，且不能当封面。模板里原来那句「部分素材由 AI 生成」改成「未使用 AI 生成图片，如有例外已标注」；`media-pipeline.md` 新增来源口径，清单、小红书封面与配图步、交付自检、`SKILL.md` 硬约束表同步。
 
+## [1.3.7] — 2026-12-09
+
+### Added · 新增
+
+- **Images keep their own pixels.** A ~45 MB deck exported to PDF comes out at ~2.5 MB, and every picture inside is re-encoded at a fraction of its real width; extracting from that PDF is why full-width images looked soft. `extract_media.py` now prefers a same-name `.pptx` over the PDF and says so, copies photos byte for byte instead of re-saving them as JPEG, and pulls video frames at native resolution. New `scripts/upgrade_media.py` repairs a manifest that was built from a compressed PDF: it pairs each `pNNN-k` with the non-template picture on slide N by aspect ratio, replaces the file behind the same id, and reports `--dry-run` first. `check_media.py` v1.1 adds `MED-007` — short side under 720 px or width under 1000 px gets a warning, because that will not survive being shown at 12 cm. `build_xhs_notes.py` clears a note's `配图/` folder before copying, so a rebuild never leaves an old and a new copy of the same picture side by side. 7 media rules, 14 assertions.
+  **图片按原像素交付**：45 MB 的 pptx 导成 PDF 只剩 2.5 MB，里面每张图都被重编码到真实宽度的几分之一，从这种 PDF 抽图，图铺满版面就是糊的。`extract_media.py` 现在同目录有同名 `.pptx` 就优先用它并给出提示，照片按原始字节复制（不再重存 JPEG），视频帧按原生分辨率抽。新增 `upgrade_media.py`：按页/片号把旧清单对回原始 pptx，id 不变、只换文件，`--dry-run` 先看会换哪几张。`check_media.py` v1.1 新增 `MED-007`——短边 <720 或宽 <1000 提示会糊。`build_xhs_notes.py` 重建前清空该篇 `配图/`，不再留下新旧两份图。图片规则 7 条、自测 14 条断言。
+
 ## [1.3.6] — 2026-12-09
 
 ### Changed · 调整

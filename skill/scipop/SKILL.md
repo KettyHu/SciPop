@@ -240,13 +240,14 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 ## 参考文件
 
 - `references/content-pack.md`：Word 发布包规格（七块结构、字数红线、图片清单写法、构建命令、Markdown 解析规则）。
-- `scripts/check_media.py`：素材来源门禁 v1.0，**6 条规则**（MED-001…006），查 AI 图是否写模型、图注是否标「AI 生成」、`origin` 是否合法；`--no-ai` 严格禁 AI，`--backfill` 按 `kind` 给旧清单补 `origin`；只读 manifest，不碰图片。
+- `scripts/check_media.py`：素材来源门禁 v1.1，**7 条规则**（MED-001…007，含 MED-007 低分辨率提示：短边 <720 或宽 <1000 会糊），查 AI 图是否写模型、图注是否标「AI 生成」、`origin` 是否合法；`--no-ai` 严格禁 AI，`--backfill` 按 `kind` 给旧清单补 `origin`；只读 manifest，不碰图片。
 - `references/media-pipeline.md`：素材流水线（PDF/PPTX 抽图、照片转正去重、视频抽帧、按位配图、嵌图规则与版权自检）。
 - `references/human-signal.md`：**去 AI 味内嵌版 v2**（口语化前置 8 条、事后三种删除、伪诗意空镜句清单、平台口径、误判豁免、准出四条）。
 - `assets/pack-template.md`：发布包源稿模板，直接复制填空。
 - `scripts/build_content_pack.py`：Markdown → .docx 构建器（封面、目录、分页、表格、灰色图片位、linter 附录、页码）。
 - `scripts/build_article_docx.py`：**单篇**公众号文章 → 单份 .docx（整篇正文 + 真图嵌入 + 图注「图 N｜…」+ 页码），适合「不要发布包、只要整篇文章」的交付。
 - `scripts/build_xhs_notes.py`：**小红书分篇交付**——合集 md 按「## 」切分，每条笔记出一个文件夹，内含该篇 .docx（正文 + 图片 + 图注 + 标签 + 声明）与 `配图/`（该篇全部配图，按出现顺序编号），支持 `--manifest`、`--require-media` 缺图即失败。
+- `scripts/upgrade_media.py`：把已抽好的旧清单按页/片号对回原始 `.pptx`，**id 不变**只换文件，用来补救「从压缩 PDF 抽图」造成的糊图；`--dry-run` 先看会换哪几张。
 - `scripts/extract_media.py`：课件抽图 / 照片转正去重 / 视频抽帧，产出 `media/` + `media_manifest.json` + 索引表。
 - `references/platform-specs.md`：四类平台的完整规范、发布节奏、分享与数据分析方法。
 - `references/prompts.md`：**规范原文提示词逐字版**（W-01 公众号 12 条、X-01 小红书标题一句、附件 1/2 实例原文、运行协议）。改动原文即失效。
@@ -266,6 +267,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 
 ## 变更记录
 
+- **2026-12-09（SciPop 1.3.7 · 图片不糊）**：图片一律按原像素交付。`extract_media.py` 同目录有同名 `.pptx` 就优先用它（PDF 是压缩导出版，抽出来铺满版面会糊），照片按原始字节复制、不再重存 JPEG，视频帧按原生分辨率抽；新增 `scripts/upgrade_media.py` 把旧清单按页/片号对回原始 pptx（id 不变）；`check_media.py` v1.1 新增 `MED-007`（短边 <720 或宽 <1000 提示会糊），7 条规则、14 条断言；`build_xhs_notes.py` 重建前清空 `配图/`，不再留新旧两份。
 - **2026-12-09（SciPop 1.3.6 · 语气别太硬）**：`T-020` 拆开 emoji 与感叹号，只抓 emoji 密度和连串「！！」，单个感叹号不再计入；`check_tone.py` v1.4、**24 条**、26 条断言；新增 `T-024`（info）「硬否定扎堆」——每 300 字超过 3 处「别／不要／不能／禁止」且不是安全操作句时提示，改法留余地。`human-signal.md` 生成前置扩到 11 条（英文摘要同步），允许感叹号、波浪线、语气词与颜文字，命令句只在安全提示保留；`SKILL.md`、`checklist.md` 同步。
 - **2026-12-09（SciPop 1.3.5 · 指令腔）**：新增 `T-023`（warn）——`一条条过 / 逐条过 / 给你们看 / 别自己乱加 / 手把手教你` 这类指挥读者、复述步骤的说法；`check_tone.py` v1.3、23 条、20 条自测断言；`human-signal.md` 生成前置扩到 10 条（英文摘要同步），高危清单补一行；README／site／docs／CLI 条数 22→23。
 - **2026-12-09（SciPop 1.3.4 · 图片不用 AI 生成的）**：发布用图改为「真实素材默认、AI 图例外且必须署名」。① 新增 `scripts/check_media.py`（v1.0，6 条 MED 规则）：`origin=ai` 必须写 `ai_model`、图注必须含「AI 生成」、`origin` 只认 `course/photo/video_frame/screenshot/diagram/ai`；旧清单缺字段给 warn 并提供 `--backfill` 按 `kind` 补齐；`--no-ai` 严格模式下任何 AI 图直接失败；自测 11 条断言。② `extract_media.py` 起写入 `origin`，新清单天生可查。③ 文档：`media-pipeline.md` 新增「图片来源口径」，`pack-template.md` 素材说明改为「未使用 AI 生成图片，如有则图注注明」、第三块从「图片提示词」改为「图片清单（先拍，拍不到才考虑生成）」，`checklist.md`、`xiaohongshu.md`、`content-pack.md`（交付四件事→五件事）同步；README／site／docs／CLI 加 `media` 动词。

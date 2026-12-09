@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""素材来源自检 / media provenance linter  v1.0
+"""素材来源自检 / media provenance linter  v1.1
 
 发布用图默认只用真实素材：课堂实拍、课件/教材截图、视频帧、自己画的示意图。
 AI 生成图原则上不放；确实需要（例如根本拍不到的概念示意）时，必须在 manifest
@@ -16,18 +16,19 @@ manifest 每条素材可选字段（新清单由 extract_media.py 写入，旧�
   caption     图注原文；origin=ai 时必须含「AI 生成」
   used_as     cover | inline（cover 的 AI 图同样必须标注）
 
-规则总览（6 条，三档）
+规则总览（7 条，三档）
   MED-001  error  AI 图未写模型（ai_model 空）
   MED-002  error  AI 图图注里没有「AI 生成」字样
   MED-003  error  origin 不在允许值里（写错等于没写）
   MED-004  warn   整份清单一条 origin 都没有，来源无法核对
   MED-005  error  --no-ai 模式下出现任何 AI 图
   MED-006  info   全部素材均为真实来源，可以按原样发布
+  MED-007  warn   图片像素偏小（短边 <720 或宽 <1000），放大会糊
 
 退出码：0 通过（可含 warn/info）、1 有 error、2 用法错误。
 只读 manifest，不碰图片本身，不动稿子。
 
-作者：SciPop 社媒工具（团队内部文件，禁止外传）
+作者：SciPop 社媒工具（社团内部文件，禁止外传）
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-VERSION = "1.0"
+VERSION = "1.1"
 TOOL = "scipop-check-media"
 
 ORIGINS = {"course", "photo", "video_frame", "screenshot", "diagram", "ai"}
@@ -50,6 +51,8 @@ RULES = [
     ("MED-004", "warn", "整份清单没有来源字段", "旧清单缺 origin，无法核对是否 AI 图", "补 origin 后再发布"),
     ("MED-005", "error", "禁 AI 模式下出现 AI 图", "--no-ai 仍然含 origin=ai", "换真实素材，或去掉 --no-ai 并标注"),
     ("MED-006", "info", "全部为真实素材", "无 AI 生成图", "按原样发布即可"),
+    ("MED-007", "warn", "图片像素偏小", "短边不足 720 或宽不足 1000，铺满版面会糊",
+     "换原图；课件图从 .pptx 重抽，别用压缩导出的 PDF"),
 ]
 
 
@@ -136,6 +139,17 @@ def check(items: List[Dict], no_ai: bool = False) -> Report:
         if no_ai:
             rep.add("MED-005", ident, f"AI 图（{model or '未写模型'}）出现在发布清单里")
 
+    for it in items:
+        if (it.get("origin") or "") == "ai":
+            continue
+        w = int(it.get("width") or 0)
+        h = int(it.get("height") or 0)
+        if not w or not h:
+            continue
+        if it.get("low_res") or min(w, h) < 720 or w < 1000:
+            rep.add("MED-007", str(it.get("id") or "?"),
+                    f"{w}×{h}，铺满 12cm 宽时约 {w / 12 * 2.54:.0f} dpi")
+
     if not any(f.level in ("error", "warn") for f in rep.findings):
         rep.add("MED-006", f"{len(items)} 条素材", "来源全部为真实拍摄/课件/截图/自绘")
     return rep
@@ -195,7 +209,16 @@ def selftest() -> int:
     r = check(real, no_ai=True)
     expect("--no-ai 不影响真实素材", r.exit_code() == 0, r.render())
 
-    # 9 空清单不崩
+    # 9 低分辨率图 → warn，不拦发布
+    small = [{"id": "p008-1", "origin": "course", "width": 435, "height": 629}]
+    r = check(small)
+    expect("低分辨率给 MED-007", any(f.code == "MED-007" for f in r.findings), r.render())
+    expect("低分辨率不拦发布", r.exit_code() == 0, r.render())
+    big = [{"id": "ph-01", "origin": "photo", "width": 3072, "height": 4096}]
+    r = check(big)
+    expect("高清图不触发 MED-007", not any(f.code == "MED-007" for f in r.findings), r.render())
+
+    # 10 空清单不崩
     r = check([])
     expect("空清单不崩", r.exit_code() == 0, r.render())
 

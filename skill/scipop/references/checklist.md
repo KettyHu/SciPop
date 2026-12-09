@@ -17,6 +17,7 @@
 - [ ] 没有编造未在课件或实验中出现的结论、数据、引文
 - [ ] Doubtful scientific statements are in the "author pending-confirmation sheet" (location / original sentence / issue type / open question / suggested direction / candidate reference); the skill did not rewrite the factual layer directly
 - [ ] Analogy and concept-explanation sentences passed the four questions (mapping / real features / boundary and counter-examples / accurate fallback); an accurate statement and boundary note follow the analogy
+- [ ] Image pixels are enough: short side ≥720, width ≥1000; courseware pictures came from the `.pptx`, not from a compressed PDF (`MED-007`)
 - [ ] All images are real photos, courseware captures or own diagrams; `check_media.py` reports no error; any AI-generated image carries "AI 生成：<model>" in its caption and `ai_model` in the manifest
 - [ ] Figures checked against the figure-accuracy list: labels and terms, structure and proportions, colour coding, scale and units, before-after, source and licence, caption wording, portrait privacy
 - [ ] The author was asked whether to enable PubMed search; rows not enabled or without a connector stay `unverified` and are self-checked by the author before publishing

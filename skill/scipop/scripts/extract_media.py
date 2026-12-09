@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Index every usable image from science courseware and classroom material.
+"""Index every usable image from courseware and classroom material.
 
 What it does
 ------------
@@ -117,6 +117,7 @@ class Index:
             "captured": captured,
             "note": note,
             "occurrences": 1,
+            "low_res": bool(width and height and min(width, height) < 720),
         }
         if digest and kind != "video":
             self.seen[digest] = item
@@ -217,15 +218,24 @@ def index_photos(folder: str, idx: Index, min_px: int) -> list[str]:
                             captured = str(stamp).replace(":", "-", 2)
                     except Exception:  # noqa: BLE001
                         pass
-                    buf = io.BytesIO()
-                    if im.mode != "RGB":
-                        im = im.convert("RGB")
-                    im.save(buf, format="JPEG", quality=92)
-                    data = buf.getvalue()
+                    orientation = im.getexif().get(274, 1) or 1
+                    if orientation == 1:
+                        # 原图直通：不重采样、不二次压缩，发布要用的就是这些像素
+                        with open(src, "rb") as fh:
+                            data = fh.read()
+                        out_ext = ext if ext in {".jpg", ".jpeg", ".png", ".webp"} else ".png"
+                    else:
+                        buf = io.BytesIO()
+                        if im.mode not in ("RGB", "L"):
+                            im = im.convert("RGB")
+                        im.save(buf, format="PNG")
+                        data = buf.getvalue()
+                        out_ext = ".png"
+                        notes.append(f"{name}: 按 EXIF 转了方向，另存为 PNG（无损）")
             except Exception as exc:  # noqa: BLE001
                 notes.append(f"{name}: unreadable ({exc})")
                 continue
-            result = idx.add(kind="photo", data=data, ext=".jpg", src=src,
+            result = idx.add(kind="photo", data=data, ext=out_ext, src=src,
                              width=width, height=height, captured=captured,
                              category=guess_category(name))
             if result.get("duplicate_of"):
@@ -278,7 +288,7 @@ def index_videos(folder: str, idx: Index, thumbs: int = 3) -> list[str]:
                 frame_path = os.path.join(idx.out_dir, f"{item['id']}f{k}.jpg")
                 subprocess.run(
                     [ffmpeg, "-y", "-ss", f"{stamp:.2f}", "-i", src, "-frames:v", "1",
-                     "-vf", "scale=960:-2", frame_path],
+                     "-q:v", "2", frame_path],
                     capture_output=True)
                 if os.path.exists(frame_path):
                     with open(frame_path, "rb") as fh:
@@ -318,7 +328,7 @@ def write_outputs(idx: Index, out_dir: str, manifest_path: str) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Index images from science courseware / photo folders")
+    ap = argparse.ArgumentParser(description="Index images from courseware / photo folders")
     ap.add_argument("--course", action="append", default=[], help="PDF or PPTX (repeatable)")
     ap.add_argument("--photos", help="folder with classroom photos")
     ap.add_argument("--video", help="folder with classroom video clips")
@@ -331,12 +341,22 @@ def main(argv=None) -> int:
 
     idx = Index(args.out)
     notes = []
+    courses = []
     for path in args.course:
+        stem, ext = os.path.splitext(path)
+        if ext.lower() == ".pdf":
+            twin = stem + ".pptx"
+            if os.path.exists(twin):
+                notes.append(f"{os.path.basename(path)}: 同目录有 {os.path.basename(twin)}，改用原始 pptx 抽图"
+                             "（PDF 是压缩导出版，图会糊）")
+                path = twin
+                ext = ".pptx"
+        courses.append((path, ext))
+    for path, ext in courses:
         if not os.path.exists(path):
             notes.append(f"missing: {path}")
             continue
-        ext = os.path.splitext(path)[1].lower()
-        if ext == ".pdf":
+        if ext.lower() == ".pdf":
             notes += extract_pdf(path, idx, args.min_px)
         elif ext in (".pptx", ".ppt"):
             try:

@@ -75,7 +75,7 @@ Rules:
 正文 `[R#]` 都能解析到行；每行有论文、链接、原文相符句、社媒语句、状态；`unverified` / `conflict` 未处置报 error，`partial` 提示口径不得超出文献支持；文献必须来自真实 PubMed 检索或一手课件 / 教材来源，禁止编造标题、链接、标识符或引文；发布前作者逐条点开链接逐字核对，再勾原创声明。
 先备脚手架再询问作者是否开启 PubMed 检索；拒绝或连接器不可用留 `unverified` 走手动自查。存疑事实进作者待确认清单；检查器不改写事实层。类比 / 概念讲解句过四问（`concept-analogy-map.md`）；配图按 `science-track.md` §9 图片准确性清单核对。
 
-## Stage 5b · Image provenance gate (`check_media.py`, 6 rules)
+## Stage 5b · Image quality and provenance gate (`check_media.py`, 7 rules)
 
 **In:** `media/media_manifest.json`.
 **Out:** verdict; `MED-*` findings, exit 0/1.
