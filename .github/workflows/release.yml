@@ -21,9 +21,19 @@ jobs:
         run: |
           python cli/scipop.py selftest
           python tools/policy_check.py
+          python tools/release_notes.py --selftest
 
       - name: Build skill asset
         run: python tools/package_skill.py
+
+      - name: Build release notes from the changelog
+        run: |
+          python tools/release_notes.py \
+            --version "${GITHUB_REF_NAME#v}" \
+            --changelog CHANGELOG.md \
+            --out RELEASE_NOTES.md
+          echo "--- body preview ---"
+          head -n 24 RELEASE_NOTES.md
 
       - name: Attach asset to release
         env:
@@ -31,8 +41,11 @@ jobs:
         run: |
           if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" dist/*.zip --clobber
+            gh release edit "${GITHUB_REF_NAME}" \
+              --title "SciPop ${GITHUB_REF_NAME}" \
+              --notes-file RELEASE_NOTES.md
           else
             gh release create "${GITHUB_REF_NAME}" dist/*.zip \
               --title "SciPop ${GITHUB_REF_NAME}" \
-              --notes "Skill asset rebuilt from skill/scipop at ${GITHUB_REF_NAME}. Unzip and drop the scipop/ folder into your agent's skills directory."
+              --notes-file RELEASE_NOTES.md
           fi

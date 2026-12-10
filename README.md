@@ -119,7 +119,7 @@ python cli/scipop.py demo        # lint a bundled sample, no files needed
 python cli/scipop.py selftest    # both linters test themselves
 ```
 
-Six steps, one entry point:
+Seven steps, one entry point:
 
 ```bash
 # 1. extract media from the courseware, photos and video

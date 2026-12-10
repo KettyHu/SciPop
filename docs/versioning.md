@@ -30,7 +30,7 @@ English:
    ```
 2. **改版本号 · Bump `VERSION`** by the magnitude in §1. `VERSION` is the single source of truth; do not hardcode another copy.
 3. **写变更记录 · Add a changelog entry** at the top of `CHANGELOG.md`: version, date, and `Added / Changed / Fixed / Unchanged` sections in Chinese and English, naming the files that moved.
-4. **同步面向用户的版本串 · Sync user-facing version strings** to match `VERSION`: `cli/scipop.py --version` (reads `VERSION`), and the version number / download filename in `site/index.html`.
+4. **同步面向用户的版本串 · Sync user-facing version strings** to match `VERSION`: `cli/scipop.py --version` (reads `VERSION`), the version number / download filename in `site/index.html`, every `scipop-skill-v*.zip` link in `README.md`, and the counts quoted next to 合规 / 语气 / 图片 in both. `python <scipop-update>/scripts/check_sync.py --stage public --offline` audits exactly these before the push.
 5. **提交并发标签 · Commit and tag**: push `main`, then tag `vX.Y.Z` and push the tag. `release.yml` rebuilds and attaches `scipop-skill-vX.Y.Z.zip` to the release, so the download matches the tagged source.
 
 ## 3. 规则 · Rules
@@ -48,5 +48,7 @@ English:
 
 - 标签 `v*` 触发 `release.yml`：从 `skill/scipop/` 构建 `dist/scipop-skill-vX.Y.Z.zip`，单个顶层 `scipop/` 目录，挂到对应 release。
   A `v*` tag triggers `release.yml`, which builds `dist/scipop-skill-vX.Y.Z.zip` from `skill/scipop/` (single top-level `scipop/` folder) and attaches it to the release.
+- 发版说明由 `tools/release_notes.py` 从 `CHANGELOG.md` 该版本条目生成，`release.yml` 用 `--notes-file` 发布；重推同一个 tag 时用 `gh release edit` 重写正文。没有该版本的条目，脚本退出 1，发版中止。
+  The release body is generated from that version's `CHANGELOG.md` section by `tools/release_notes.py` and published with `--notes-file`; re-pushing a tag rewrites the body through `gh release edit`. No section for the version means exit 1 and no release.
 - 下载包内容必须与标签源码一致；不要在打包后再改 `skill/` 内容而不升版本。
   The asset matches the tagged source; do not change `skill/` content after packaging without a version bump.

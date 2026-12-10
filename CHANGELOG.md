@@ -6,6 +6,13 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.3.9] — 2026-12-11
+
+### Changed · 调整
+
+- **The public copy is audited, not remembered.** README, the project page and the Release body were kept in step by hand, so they drifted: the install line on `site/index.html` still offered `scipop-skill-v1.3.7.zip` while `VERSION` said 1.3.8, and every release body was the same single sentence. New `tools/release_notes.py` writes the body from that version's CHANGELOG section (`--selftest`, 5 assertions), and `release.yml` publishes it with `--notes-file`, re-editing an existing release when a tag is pushed again. The companion `scipop-update` skill grows a fourth stage, `check_sync.py --stage public`: the site's `softwareVersion`, every `scipop-skill-v*.zip` link in the copy, the rule counts quoted next to 合规 / 语气 / 图片, every `scipop.py <verb>` the copy mentions, the README step count, and the live Release (tag, asset name and byte size, body) are compared against `VERSION` and the linters. Site copy moved to 1.3.9 and the README's "six steps" now matches its seven-step list.
+  对外文案开始受门禁管。项目页安装行还停在 `v1.3.7`、发版说明永远一句通用话——这类靠人记的同步现在交给脚本：新增 `tools/release_notes.py`，从 CHANGELOG 抽出该版本条目写进 Release body（`--selftest` 5 条断言），`release.yml` 用 `--notes-file` 发布，重推 tag 时会改写已有 release。`scipop-update` 技能新增 `check_sync.py --stage public`：站点的 `softwareVersion`、文案里每个 zip 链接、写在「合规／语气／图片」旁的规则条数、出现的每个 `scipop.py` 动词、README 步骤数，以及线上 Release 的 tag／资产名与字节数／正文，都拿去和 `VERSION`、linter 对。站点升到 1.3.9，README 的「六步」改为与七步列表一致。
+
 ## [1.3.8] — 2026-12-09
 
 - **Never copy pictures out of Word.** A DOCX stores the original bytes — `add_picture(path, width=Cm(...))` only sets the display width — yet copying a picture from Word and pasting it into a WeChat or Xiaohongshu editor yields a screen-resolution bitmap (a 12 cm picture becomes roughly 454 px), which looks blurred no matter how sharp the source was. New `scripts/export_docx_images.py` walks the finished DOCX in body order and exports every picture at its original bytes into `配图-原图/` (`01.jpg`, `02.png`, …) with a `配图清单.md` listing pixels, display width and effective DPI. `--min-dpi` (default 150) returns exit code 2 when a picture cannot hold up at the size it is shown; `--json` and `--selftest` (9 assertions) included. The rule is now in the hard-constraint table, `media-pipeline.md` ("把图原样交出去") and `checklist.md`.
