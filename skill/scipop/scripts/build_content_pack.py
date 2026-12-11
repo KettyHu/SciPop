@@ -201,8 +201,8 @@ def part_heading(doc, text: str, break_before: bool = False) -> None:
 def sub_heading(doc, text: str, level: int = 2) -> None:
     sizes = {2: 13.5, 3: 11.5, 4: 10.5}
     par = doc.add_paragraph()
-    par.paragraph_format.space_before = Pt(10 if level == 2 else 6)
-    par.paragraph_format.space_after = Pt(4)
+    par.paragraph_format.space_before = Pt(20 if level == 2 else 12)
+    par.paragraph_format.space_after = Pt(10)
     par.paragraph_format.keep_with_next = True
     add_run(par, text, bold=True, size=sizes.get(level, 10.5), font=CJK_HEAD)
     if level == 2:
@@ -266,7 +266,7 @@ def photo_width_cm(path: str) -> float:
 def insert_photo(doc, desc: str, path: str) -> None:
     par = doc.add_paragraph()
     par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    par.paragraph_format.space_before = Pt(4)
+    par.paragraph_format.space_before = Pt(14)
     par.paragraph_format.space_after = Pt(2)
     par.paragraph_format.keep_with_next = True
     run = par.add_run()
@@ -275,7 +275,7 @@ def insert_photo(doc, desc: str, path: str) -> None:
     MEDIA_STATS["inserted"] += 1
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap.paragraph_format.space_after = Pt(8)
+    cap.paragraph_format.space_after = Pt(18)
     add_run(cap, f"图 {MEDIA_STATS['inserted']}｜{desc}", size=9, color=MUTED)
 
 

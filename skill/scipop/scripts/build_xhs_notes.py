@@ -214,7 +214,7 @@ def build_docx(note: dict, out_path: str, author: str) -> tuple[int, int, list[s
                 continue
             doc.add_picture(path, width=Cm(art.photo_width(path)))
             doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-            cap = para(f"图 {idx}｜{desc}", size=9, color=(0x88, 0x88, 0x88), after=10,
+            cap = para(f"图 {idx}｜{desc}", size=9, color=(0x88, 0x88, 0x88), after=18,
                        align=WD_ALIGN_PARAGRAPH.CENTER)
             cap.paragraph_format.keep_with_next = False
             inserted += 1

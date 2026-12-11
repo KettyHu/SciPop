@@ -6,6 +6,13 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.4.1] — 2026-12-11
+
+### Fixed · 修复
+
+- **The blank lines now exist in the Word file too.** The markdown rules were in place, but the three builders turned a blank line into nothing at all: an image caption was followed by 8–10 pt and the next paragraph began immediately, so the page still looked like the old tight layout. `build_content_pack.py`, `build_article_docx.py` and `build_xhs_notes.py` now put 14 pt above a picture and 18 pt below its caption, and section headings get 20/10 pt (12/10 pt for `####`) instead of 10/4 pt. Measured on a rebuilt sample: picture `before 14 pt`, caption `after 18 pt`, heading `before 12 pt / after 10 pt`.
+  **空行在 Word 里也真的空出来了。** Markdown 规则到位，但三个生成器把空行丢掉了——图注后只有 8–10 pt，下一段紧接着开始，版面还是原来那种贴紧的样子。`build_content_pack.py`、`build_article_docx.py`、`build_xhs_notes.py` 改成图片前 14 pt、图注后 18 pt，章节标题 20/10 pt（`####` 12/10 pt）。重建样张实测：图前 14 pt、图注后 18 pt、标题前 12 pt 后 10 pt。
+
 ## [1.4.0] — 2026-12-11
 
 ### Added · 新增

@@ -109,13 +109,13 @@ def insert_image(doc, desc: str, path: str):
     STATS["inserted"] += 1
     par = doc.add_paragraph()
     par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    par.paragraph_format.space_before = Pt(6)
+    par.paragraph_format.space_before = Pt(14)
     par.paragraph_format.space_after = Pt(3)
     par.paragraph_format.keep_with_next = True
     par.add_run().add_picture(path, width=Cm(photo_width(path)))
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap.paragraph_format.space_after = Pt(10)
+    cap.paragraph_format.space_after = Pt(18)
     set_font(cap.add_run(f"图 {STATS['inserted']}｜{desc}"), size=9, color=(0x88, 0x88, 0x88))
 
 
@@ -182,15 +182,15 @@ def build(md_path: str, out_path: str, author: str) -> str:
             continue
         if s.startswith("### "):
             h = doc.add_paragraph()
-            h.paragraph_format.space_before = Pt(10)
-            h.paragraph_format.space_after = Pt(4)
+            h.paragraph_format.space_before = Pt(14)
+            h.paragraph_format.space_after = Pt(8)
             h.paragraph_format.keep_with_next = True
             set_font(h.add_run(s[4:].strip()), size=11.5, bold=True, color=(0x33, 0x33, 0x33))
             continue
         if s.startswith("## "):
             h = doc.add_paragraph()
-            h.paragraph_format.space_before = Pt(16)
-            h.paragraph_format.space_after = Pt(6)
+            h.paragraph_format.space_before = Pt(20)
+            h.paragraph_format.space_after = Pt(10)
             h.paragraph_format.keep_with_next = True
             set_font(h.add_run(s[3:].strip()), size=15, bold=True, color=(0x14, 0x5a, 0x40))
             continue
