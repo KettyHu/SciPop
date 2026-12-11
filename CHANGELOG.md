@@ -6,6 +6,20 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.4.0] — 2026-12-11
+
+### Added · 新增
+
+- **Image notes and headings now carry their own line breaks, and the WeChat body has a real floor.** Four rules that used to live only in a person's head are now enforced. ① `TXT-025` (error) fires when an image note is written inside a sentence or when two notes share one line; `TXT-026` (warn) fires when a note has no blank line above or below it — every `（图片：…）` sits alone, with air on both sides. ② `W-FMT-002` is widened from "blank line before a heading" to "blank line before and after", and Xiaohongshu gets `X-FMT-001` for the same thing. ③ `W-BODY-001` turns from a warning into an error and its floor moves from 1,000 to **2,000 characters**; the count strips image notes, the declaration block and the tag list first, so a long declaration can no longer stand in for a short article. ④ `COL-004` (warn) catches a batch of notes that all open the same way, and `wechat.md` asks for one of four openings per piece — a question the reader cannot answer, a direct question, the conclusion first, or a scene detail. `check_post.py` v2.3, **79 rules** (`TXT` 26 / `W` 24 / `X` 21 / `V` 4 / `COL` 4), self-test 9 cases / 39 assertions.
+  **图片说明独立成行、章节标题上下留白、字数下限提到两千、开场不许每篇一样。** 四条原先只靠人记的排版规则进了门禁：① `TXT-025`（error）抓「图注写进正文句子」和「一行塞两条图注」，`TXT-026`（warn）抓图注上下没有空行——每条 `（图片：…）` 独占一行、上下各空一行。② `W-FMT-002` 从「章节前空行」扩到「前后都空」，小红书补 `X-FMT-001`。③ `W-BODY-001` 由 warn 升 error，下限从 1000 提到 **2000 字**；统计先剔除图注、声明块与标签，长声明不再能替正文凑数。④ `COL-004`（warn）抓一批笔记开场雷同，`wechat.md` 要求每篇在四种开场里选一种：设问问读者一个问题、直接发问、开门见山给结论、从现场细节切入。`check_post.py` 升 v2.3、**79 条**（`TXT` 26 / `W` 24 / `X` 21 / `V` 4 / `COL` 4），自测 9 用例 39 断言。
+
+### Changed · 调整
+
+- **The pack template was the worst offender.** Its sample section had a heading with the body pressed against it and three image slots stacked with no blank lines between them, so every pack built from it reproduced the problem. `assets/pack-template.md` now demonstrates the standard instead of contradicting it, and it carries a fifth line under the greeting asking which of the four openings this piece uses. W-01's original "1,000–2,000 characters" stays untouched in `references/prompts.md` (that file is the verbatim standard); `wechat.md` overrides it and says so.
+  发布包模板本身就是反面教材——标题下正文紧贴、三条图注连排——照着它生成的稿子必然继承同样的毛病。`assets/pack-template.md` 改成示范新标准，问好之后多一行「本篇用哪种开场」。W-01 原文的「1000–2000 字」在 `references/prompts.md` 里一字不动（那是原文逐字版），由 `wechat.md` 显式覆盖并注明。
+- Rule counts across `SKILL.md`, `check-post-api.md`, `science-track.md`, `content-pack.md`, `checklist.md`, `platform-specs.md`, README and the site move to 79; the mirror also corrects two numbers that had been stale for a while (tone rules 21 → 24, `T-001…T-024`).
+  各处规则计数统一到 79；镜像顺手校正两个长期过期的数字（人感 21 → 24、`T-001…T-024`）。
+
 ## [1.3.9] — 2026-12-11
 
 ### Changed · 调整

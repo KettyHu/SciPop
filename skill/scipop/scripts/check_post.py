@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.2
+SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.3
 ================================================================
 
 《{机构}社媒运营规范》（KettyHu，2026-11-05）的机器执行版。
@@ -15,7 +15,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.2
 4. 人类报告与 --json（稳定 schema）双输出，其他 AI 可直接解析 issues[].code。
 5. --fix 只做机械替换（改错也一定是对的），不碰语义。
 
-规则总览（75 条，五组）
+规则总览（79 条，五组）
 -----------------------
   TXT-001…024  通用：空稿/长段/重复句/emoji/感叹号/图片括号/单位/学名/绝对化/
                煽情/医疗功效/商业诱导/外链/声明/强结论/不文明/化学式下标/
@@ -31,7 +31,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.2
 
 平台硬指标（来自规范原文）
 --------------------------
-  公众号   标题 ≤64 字；正文最佳 1000–2500，上限 5000
+  公众号   标题 ≤64 字；正文 ≥2000（不含图注/声明/标签），最佳 2000–2500，上限 5000
   小红书   标题 ≤20 字；正文 200–800，硬顶 1000；配图不宜 15+；每天 1 条
   视频号   标题建议 ≤15 字；注明「本课程课上拍摄」
 
@@ -67,7 +67,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.2
 --collection 模式按「## 」二级标题切分，每篇用「**标题**：xxx」取标题，
 自动跳过「发布排期建议 / 封面方案 / 说明」这类非笔记章节。
 
-JSON schema（v2.2，给其他 AI / CI 的调用契约）
+JSON schema（v2.3，给其他 AI / CI 的调用契约）
 --------------------------------------------
 单篇：
   { tool, version, platform, source,
@@ -96,7 +96,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Iterable, List, Optional, Tuple
 
-VERSION = "2.2"
+VERSION = "2.3"
 TOOL = "scipop-check-post"
 
 # ---------------------------------------------------------------------------
@@ -118,7 +118,7 @@ PLATFORM_ALIASES = {
 LIMITS = {
     "wechat": {
         "title_max": 64, "title_min": 6,
-        "body_min": 1000, "body_best_max": 2500, "body_hard_max": 5000,
+        "body_min": 2000, "body_best_max": 2500, "body_hard_max": 5000,
         "img_soft_max": 20, "emoji_max": 10,
     },
     "xiaohongshu": {
@@ -184,14 +184,14 @@ _r("TXT-016", "common", "info", "强结论缺出处", "出现「研究表明/实
 _r("W-TITLE-001", "wechat", "error", "公众号标题超长", "规范上限 64 字", "压到 64 字内，核心名词前置")
 _r("W-TITLE-002", "wechat", "warn", "公众号标题过短", "少于 6 字，信息量不足、不利搜索", "补主体与主题词")
 _r("W-TITLE-003", "wechat", "warn", "公众号标题风格", "含感叹号或「震惊/必看/速转」，不符合「正经、概括」", "去情绪词，用「原理/记录/实验报告」")
-_r("W-BODY-001", "wechat", "warn", "公众号正文偏短", "低于建议下限 1000 字", "补理论章或实验章细节")
+_r("W-BODY-001", "wechat", "error", "公众号正文不足 2000 字", "正文（不含图注、声明、标签）低于 2000 字，撑不起五段式", "补理论章细节或实验章步骤；确有理由要短，用 --ignore W-BODY-001 写明原因")
 _r("W-BODY-002", "wechat", "warn", "公众号正文偏长", "超过最佳上限 2500 字", "压背景与花絮，保留实验章")
 _r("W-BODY-003", "wechat", "error", "公众号正文超平台上限", "超过 5000 字，平台拒存", "拆成上下篇")
 _r("W-STRUCT-001", "wechat", "error", "缺问好", "开头 200 字内没有问好（哈喽/大家好/同学们好/老师们好）", "按规范加一句像人说话的问好")
 _r("W-STRUCT-002", "wechat", "warn", "缺本期主题句", "找不到「本期主题/今天/主题是」", "第二段一句话交代主题")
 _r("W-STRUCT-003", "wechat", "warn", "章节过少", "小标题少于 3 个，不符合「分章节讲解」", "按课件脉络拆 03–06 章")
 _r("W-FMT-001", "wechat", "error", "章节小标题缺编号", "小标题未以 01/02/03 这类两位编号开头（问好与结语除外）", "改成「## 01 章名」，编号连续")
-_r("W-FMT-002", "wechat", "warn", "章节之间缺空行", "小标题上一行不是空行，章节挤在一起", "每章前留一个空行，章节之间空开")
+_r("W-FMT-002", "wechat", "warn", "章节标题前后缺空行", "小标题上一行或下一行紧贴正文，章节挤在一起", "每个小标题前后各留一个空行")
 _r("W-EXP-001", "wechat", "error", "缺实验/活动章", "未找到实验或活动专章（规范要求单独成章）", "新增一章：步骤→规范→成果→总结")
 _r("W-EXP-002", "wechat", "warn", "实验章缺步骤", "实验章未出现「步骤/操作/流程」", "按 试剂-浓度-温度-时间-现象 逐项列")
 _r("W-EXP-003", "wechat", "warn", "实验章缺安全规范", "未出现「注意/安全/防护/废液」", "补安全与注意事项")
@@ -216,6 +216,7 @@ _r("X-TAG-002", "xiaohongshu", "warn", "标签过多", "多于 6 个，显得堆
 _r("X-IMG-001", "xiaohongshu", "warn", "配图位偏多", "达到或超过 15 处（规范：不宜 15+）", "合并冗余图，保留封面+成果+过程")
 _r("X-CTA-001", "xiaohongshu", "warn", "缺互动引导", "结尾 60 字内没有互动词", "加一句低成本互动")
 _r("X-PARA-001", "xiaohongshu", "info", "段落过少", "段落少于 3 段，缺乏呼吸感", "一句一行，拆成 4–8 段")
+_r("X-FMT-001", "xiaohongshu", "warn", "小标题前后缺空行", "笔记里的小标题上下紧贴正文，读起来糊成一片", "每个小标题前后各留一个空行")
 _r("X-LINK-001", "xiaohongshu", "warn", "小红书含外链", "正文外链不符合平台发布规范", "链接移到主页或评论区")
 
 # --- 视频 -------------------------------------------------------------------
@@ -229,6 +230,7 @@ _r("V-TAG-001", "video", "warn", "视频标签数量", "建议正好 5 个", "�
 _r("COL-001", "collection", "error", "标题重复", "同一批笔记标题重复，读者难以区分", "每篇换不同风格标题")
 _r("COL-002", "collection", "warn", "首行雷同", "多篇开头句式相同", "换钩子类型：数据、反常识、提问、结果前置")
 _r("COL-003", "collection", "info", "篇数建议", "小红书一批建议 2–4 篇", "按内容点拆分")
+_r("COL-004", "collection", "warn", "开场方式雷同", "同一批笔记用了同一种开场，读者刷到第二条就知道后面怎么写", "轮换开场：设问 / 提问 / 开门见山给结论 / 现场细节，同一批别重复")
 
 # --- 规范细则补齐（v2.1，逐条对应《规范》原文） -----------------------------
 
@@ -240,6 +242,9 @@ _r("TXT-021", "common", "info", "日期格式不统一", "同时出现 2026-11-0
 _r("TXT-022", "common", "warn", "图片位描述过简", "「（图片：xx）」少于 6 字，拍摄者不知道拍什么", "写清主体+动作+机位，如「（图片：A 液沿壁倒入的侧面特写）」")
 _r("TXT-023", "common", "warn", "引号/书名号不配对", "中文引号或书名号数量为奇数，有开无合", "补齐另一半；成对使用「」或“”")
 _r("TXT-024", "common", "info", "未提数据来源渠道", "有数据结论但没写「公众号后台/小红书创作中心」等口径", "数据复盘类内容注明统计口径与时间窗")
+
+_r("TXT-025", "common", "error", "图片说明与正文挤在同一行", "「（图片：…）」写进了正文句子，或一行塞了多条图注，Word 里贴不到正确位置", "一条图注独占一行，上下各空一行")
+_r("TXT-026", "common", "warn", "图片说明前后缺空行", "图注自占一行，但上一行或下一行紧贴正文", "图注前后各留一个空行")
 
 _r("W-PUB-001", "wechat", "info", "缺发布动作提示", "未出现「群发/发布配套/原创声明」等发布提醒", "文末补发布配套：群发通知、勾原创、建议时段")
 _r("W-REPOST-001", "wechat", "warn", "转载未标来源", "出现「转载/分享」但没有「来源/出处/原文」", "如实标注来源公众号与原文链接")
@@ -497,7 +502,69 @@ def heading_format_issues(text: str) -> List[tuple]:
             issues.append(("no_number", name))
         if i > 0 and lines[i - 1].strip():
             issues.append(("no_blank", name))
+        if i + 1 < len(lines) and lines[i + 1].strip():
+            issues.append(("no_blank_after", name))
     return issues
+
+
+def heading_spacing_issues(text: str) -> List[tuple]:
+    """小标题前后各留一个空行；小红书与公众号同一标准。"""
+    issues = []
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        m = MD_HEADING_RE.match(line.strip())
+        if not m:
+            continue
+        name = m.group(2).strip()
+        if i > 0 and lines[i - 1].strip():
+            issues.append(("no_blank_before", name))
+        if i + 1 < len(lines) and lines[i + 1].strip():
+            issues.append(("no_blank_after", name))
+    return issues
+
+
+def layout_issues_media(text: str) -> List[tuple]:
+    """图片位排版：一条图注独占一行，且前后各一个空行。
+
+    返回 [(kind, 行内容)]：
+    inline = 图注和正文挤在同一行，或一行塞了多条图注
+    tight  = 图注自占一行，但上下紧贴正文
+    """
+    issues = []
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if not s:
+            continue
+        slots = MEDIA_NOTE_RE.findall(s)
+        if not slots:
+            continue
+        rest = MEDIA_NOTE_RE.sub("", s)
+        rest = re.sub(r"[\s，。、；：！？,.;:!?（）()「」“”\-—…·]", "", rest)
+        if rest or len(slots) > 1:
+            issues.append(("inline", s[:40]))
+            continue
+        if (i > 0 and lines[i - 1].strip()) or (i + 1 < len(lines) and lines[i + 1].strip()):
+            issues.append(("tight", s[:40]))
+    return issues
+
+
+OPENING_SCENE_WORDS = ["今天", "上次", "那天", "课上", "实验室", "教室", "上周", "昨天", "第一次", "讲台"]
+
+
+def opening_style(text: str) -> str:
+    """粗分开场方式，用来判断一批笔记是否雷同：提问 / 数字 / 反差 / 现场 / 陈述。"""
+    first = next((l.strip() for l in strip_markdown(text).split("\n") if l.strip()), "")
+    head = first[:60]
+    if re.search(r"[？?]", head):
+        return "提问"
+    if re.search(r"\d", head):
+        return "数字"
+    if find_any(head, ["不是", "别", "其实", "没想到", "居然", "反而", "并不"]):
+        return "反差"
+    if find_any(head, OPENING_SCENE_WORDS):
+        return "现场"
+    return "陈述"
 
 
 def find_any(text: str, words: Iterable[str]) -> bool:
@@ -785,7 +852,7 @@ def check_wechat(report: Report, title: str, body: str, plain: str,
     if any(w in title for w in ["震惊", "必看", "速转"]) or title.count("！") > 1:
         add(report, "W-TITLE-003", title[:30])
 
-    bl = count_len(plain)
+    bl = count_len(strip_declarations(plain))
     if bl > lim["body_hard_max"]:
         add(report, "W-BODY-003", f"{bl} 字 / 上限 {lim['body_hard_max']}")
     elif bl > lim["body_best_max"]:
@@ -958,7 +1025,7 @@ def build_stats(title: str, body: str, plain: str) -> Stats:
     return Stats(
         title=title,
         title_len=count_len(title),
-        body_len=count_len(plain),
+        body_len=count_len(strip_declarations(plain)),
         cjk=len(CJK_RE.findall(plain)),
         latin_words=len(LATIN_WORD_RE.findall(plain)),
         paragraphs=len(paragraphs_of(body)),
@@ -978,12 +1045,16 @@ def check_text(raw: str, platform: str, source: str = "<stdin>",
     plain = trim_meta(strip_markdown(b))
     counted = strip_media_notes(plain)
     report = Report(platform=platform, source=source, stats=build_stats(t, plain, counted))
+    for kind, snippet in layout_issues_media(b):
+        add(report, "TXT-025" if kind == "inline" else "TXT-026", snippet)
 
     meta = extract_meta(plain)
     check_common(report, t, plain, counted, platform)
     if platform == "wechat":
         check_wechat(report, t, plain, counted, heading_format_issues(b))
     elif platform == "xiaohongshu":
+        for _kind, name in heading_spacing_issues(b):
+            add(report, "X-FMT-001", name[:30])
         check_xhs(report, t, plain, counted, meta)
     elif platform == "video":
         check_video(report, t, plain, counted)
@@ -1040,6 +1111,10 @@ def check_collection(raw: str, platform: str, source: str) -> Tuple[List[Report]
         extra.append(Issue("COL-002", "warn", RULES["COL-002"].title, RULES["COL-002"].fix, dup_first[0]))
     if not 2 <= len(parts) <= 4:
         extra.append(Issue("COL-003", "info", RULES["COL-003"].title, RULES["COL-003"].fix, f"{len(parts)} 篇"))
+    styles = [opening_style(b) for _, b in parts]
+    if len(parts) >= 2 and len(set(styles)) == 1:
+        extra.append(Issue("COL-004", "warn", RULES["COL-004"].title, RULES["COL-004"].fix,
+                           f"{len(parts)} 篇都是{styles[0]}开场"))
     return reports, extra
 
 # ---------------------------------------------------------------------------
@@ -1210,14 +1285,27 @@ def cmd_selftest() -> int:
 本期主题：鲁米诺反应。
 
 ### 01 发光溯源
-真正发光的是激发态产物，波长 425 nm。（图片：机理示意图）
+
+真正发光的是激发态产物，波长 425 nm。
+
+（图片：机理示意图）
 
 ### 02 实验实操
+
 步骤：A 液避光静置，B 液沿壁倒入。
+
 注意：戴护目镜与手套，废液单独收集。
-成果展示：各组发光对比。（图片：成果图）（图片：操作图）（图片：配液图）
+
+成果展示：各组发光对比。
+
+（图片：成果图）
+
+（图片：操作图）
+
+（图片：配液图）
 
 ### 03 实验总结
+
 （此处留空，由负责人补充）
 
 好啦，就到这里，期待下次课堂。下次见！
@@ -1271,15 +1359,26 @@ def cmd_selftest() -> int:
 建议发布：19:30
 """
 
+    layout_bad = """# 排版测试
+
+哈喽大家好，本期主题：排版与空行。
+## 01 原理
+光沿直线传播（图片：光路实拍）。
+（图片：装置全景）
+正文紧跟。
+"""
+
     cases = [
         ("fix_demo", "wechat", fix_demo, "FAIL", {"TXT-018": True, "TXT-007": True, "TXT-020": True}),
         ("sched_bad", "xiaohongshu", sched_bad, "FAIL",
          {"X-SCHED-001": True, "X-SCHED-002": True, "X-COVER-001": True}),
         ("sched_ok", "xiaohongshu", sched_ok, "PASS",
          {"X-SCHED-001": False, "X-SCHED-002": False, "X-COVER-001": False}),
-        ("ok_wechat", "wechat", ok_wechat, "WARN",
+        ("short_wechat", "wechat", ok_wechat, "FAIL",
          {"W-TITLE-001": False, "W-EXP-001": False, "W-STRUCT-001": False, "W-BODY-001": True,
-          "W-FMT-001": False, "W-FMT-002": False}),
+          "W-FMT-001": False, "W-FMT-002": False, "TXT-025": False, "TXT-026": False}),
+        ("layout_bad", "wechat", layout_bad, "FAIL",
+         {"TXT-025": True, "TXT-026": True, "W-FMT-002": True}),
         ("fmt_bad", "wechat", fmt_bad, "FAIL",
          {"W-FMT-001": True, "W-FMT-002": True}),
         ("bad_wechat", "wechat", bad_wechat, "FAIL",

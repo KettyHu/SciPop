@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SciPop">
 <meta property="og:title" content="SciPop · 一节课上完，稿子也该有了">
-<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），75 条合规、24 条语气、7 条图片素材检查。">
+<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），79 条合规、24 条语气、7 条图片素材检查。">
 <meta property="og:url" content="https://kettyhu.github.io/SciPop/">
 <meta property="og:image" content="https://kettyhu.github.io/SciPop/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
@@ -51,7 +51,7 @@
       "operatingSystem": "Windows, macOS, Linux",
       "url": "https://github.com/KettyHu/SciPop",
       "downloadUrl": "https://github.com/KettyHu/SciPop/releases/latest",
-      "softwareVersion": "1.3.9",
+      "softwareVersion": "1.4.0",
       "license": "https://github.com/KettyHu/SciPop/blob/main/LICENSE",
       "inLanguage": ["zh-CN", "en"],
       "author": {"@type": "Person", "name": "KettyHu", "affiliation": {"@type": "Organization", "name": "广州外国语学校 AP&AL"}},
@@ -64,7 +64,7 @@
         {"@type": "Question", "name": "SciPop 会自己编实验数据吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。浓度、温度、产率、成功率、引语都要来自课件或任课教师，缺的数字留空。实验总结一栏固定留空，由真正上过这节课的人填。"}},
         {"@type": "Question", "name": "它能生成图片吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。它从课件抽图、校正照片、抽视频帧，把真实文件按 id 嵌进 Word 并自动编号图注；封面只给拍摄和生成提示词。"}},
         {"@type": "Question", "name": "和公众号、小红书官方有关系吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。SciPop 是个人维护的开源项目，不登录任何平台，不保存凭据，不调用发布接口，也不给分发建议。"}},
-        {"@type": "Question", "name": "只适用于生物课吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。规则按一节课的形状写成，生物、化学、物理、地理、天文、工程与科创社团的材料走同一套 75 条检查。"}}
+        {"@type": "Question", "name": "只适用于生物课吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。规则按一节课的形状写成，生物、化学、物理、地理、天文、工程与科创社团的材料走同一套 79 条检查。"}}
       ]
     }
   ]
@@ -145,7 +145,7 @@
       <ul class="plain-list">
         <li><b>抽图</b><span>PDF/PPTX 每页出图，照片旋正去重复，视频抽帧。</span></li>
         <li><b>配位</b><span>写 <code>（图片：图注｜@p001-1）</code>，出稿时换成文件并编号。</span></li>
-        <li><b>检查</b><span>75 条合规、24 条语气、7 条图片素材，各自返回退出码。</span></li>
+        <li><b>检查</b><span>79 条合规、24 条语气、7 条图片素材，各自返回退出码。</span></li>
         <li><b>出包</b><span>Word 加一份 manifest，记着每张图从哪来。</span></li>
       </ul>
     </div>
@@ -173,7 +173,7 @@
       <li>
         <p class="step-no">03</p>
         <h3>过合规</h3>
-        <p>75 条规则，退出码 0/1/2。<code>--fix</code> 只修机械错误：下标、<code>mL</code> 的空格、中文标点、图片括号。句子不动。</p>
+        <p>79 条规则，退出码 0/1/2。<code>--fix</code> 只修机械错误：下标、<code>mL</code> 的空格、中文标点、图片括号。句子不动。</p>
       </li>
       <li>
         <p class="step-no">04</p>
@@ -198,7 +198,7 @@
     </div>
     <div class="gate-grid">
       <article class="gate">
-        <header><span class="tag">GATE 1</span><h3>合规</h3><p class="en">check_post.py · 75 rules</p></header>
+        <header><span class="tag">GATE 1</span><h3>合规</h3><p class="en">check_post.py · 79 rules</p></header>
         <p>字数红线、三类声明、作者身份、图片位密度、化学式下标、单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。有 <code>error</code> 就不能原样发。</p>
 <pre class="term small"><span class="dim">合规 · wechat · article.md</span>
 2297 字 / 6 段 / 图片位 9 / 声明 3 类
@@ -230,7 +230,7 @@
       </article>
       <article class="feature">
         <h3>化学式、单位要过关</h3>
-        <p><code>H2O</code> 要下标，<code>25mL</code> 要空格，中英标点不能混。这些在 75 条里，不靠一句「注意细节」。<code>--fix</code> 能改的，就不该让人改第三遍。</p>
+        <p><code>H2O</code> 要下标，<code>25mL</code> 要空格，中英标点不能混。这些在 79 条里，不靠一句「注意细节」。<code>--fix</code> 能改的，就不该让人改第三遍。</p>
       </article>
       <article class="feature">
         <h3>实验总结留空</h3>
@@ -286,7 +286,7 @@
     <div class="install-grid">
       <div class="install">
         <h3>A · 当 AI 技能用</h3>
-        <p>到 Releases 下载 <code>scipop-skill-v1.3.9.zip</code>，解压得到一个 <code>scipop/</code> 目录，整个放进技能目录。之后直接说人话。</p>
+        <p>到 Releases 下载 <code>scipop-skill-v1.4.0.zip</code>，解压得到一个 <code>scipop/</code> 目录，整个放进技能目录。之后直接说人话。</p>
         <p class="quote">「这是这节课的课件和照片，出一份公众号加小红书的发布包。」</p>
         <a class="btn btn-solid small" href="https://github.com/KettyHu/SciPop/releases/latest">去下载</a>
       </div>
@@ -315,7 +315,7 @@ python cli/scipop.py selftest</code>
     <div class="maker-grid">
       <div class="maker-text">
         <p>我是 KettyHu，广州外国语学校 AP&amp;AL 的 EBC 生化社社长，喜欢生物。GitHub 账号是 <a href="https://github.com/KettyHu" rel="noopener">KettyHu</a>，这个项目也放在那里。</p>
-        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 75 条加 24 条。</p>
+        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 79 条加 24 条。</p>
         <p>代码和文档有 AI 帮忙写。哪部分由 AI 起草、哪些数字是人工核过，README 和页脚都写清楚了。</p>
         <p>写过一篇长文，把上面的流程拆开讲：<a href="./guide/">科学课怎么写进公众号和小红书</a>。</p>
       </div>

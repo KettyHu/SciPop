@@ -20,7 +20,7 @@ SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众
 ```
 courseware ─┐
 photos     ─┼─► media + manifest ─► draft ─► compliance gate ─► tone gate ─► reference gate ─► pack.docx
-video      ─┘                                    75 rules         24 rules        citation check
+video      ─┘                                    79 rules         24 rules        citation check
 ```
 
 **Contents · 目录**
@@ -128,7 +128,7 @@ python cli/scipop.py media --course slides.pdf --course slides.pptx \
 
 # 2. draft the pack against skill/scipop/assets/pack-template.md
 
-# 3. compliance gate, 75 rules
+# 3. compliance gate, 79 rules
 python cli/scipop.py lint -p wechat -f article.md
 python cli/scipop.py lint -p xhs -f notes.md --collection
 
@@ -157,11 +157,11 @@ Flags after the verb are forwarded to the underlying script, so `python cli/scip
 
 All three are standard library only, deterministic, and callable from CI or a shell script.
 
-**Gate 1: compliance** (`check_post.py`, 75 rules). Groups: `TXT` 24, `W` 24, `X` 20, `V` 4, `COL` 3. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. Since 1.3.1 the WeChat article has no abstract block, no student name may appear anywhere (the byline carries a role only), and every section heading starts with `01`/`02`/`03` with a blank line between sections (`W-FMT-001` error, `W-FMT-002` warn). `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
+**Gate 1: compliance** (`check_post.py`, 79 rules). Groups: `TXT` 26, `W` 24, `X` 21, `V` 4, `COL` 4. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. Since 1.3.1 the WeChat article has no abstract block, no student name may appear anywhere (the byline carries a role only), and every section heading starts with `01`/`02`/`03` with a blank line before and after it (`W-FMT-001` error, `W-FMT-002` warn). Since 1.4.0 a WeChat body below 2,000 characters (notes, declarations and tags excluded) is an error (`W-BODY-001`), each image note occupies its own line with blank lines around it (`TXT-025` error, `TXT-026` warn), and the opening of each batch has to rotate between a question, a direct question, a conclusion first, and a scene detail (`COL-004`). `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
 
 **Gate 2: tone** (`check_tone.py`, 24 rules, `T-001` to `T-024`). It diagnoses and never rewrites. It flags template openers, abstract nouns standing in for content, fake depth, forced uplift, decorative metaphor, paragraphs that all have the same length, drafts with no factual anchor, and — since 1.3.2 — pseudo-poetic zero-information lines such as "just put it right here" or "one lesson tells you" (`T-021`). Since 1.3.3 it reads emoji both ways: a pile-up is a finding (`T-020`), and a Xiaohongshu body of 100+ characters with none at all gets an advisory nudge (`T-022`) — emoji are supposed to be used, not banned and not sprinkled. Since 1.3.6 a single exclamation mark, a wave dash, a particle and a kaomoji are normal writing, and hard negation aimed at the reader is softened — while safety sentences stay firm (`T-024`). Colloquial voice is written in at generation time; the finished draft is only trimmed. The 0–100 human score is advisory and no longer a release gate.
 
-**门禁一：合规**（`check_post.py`，75 条）。分组为 `TXT` 24、`W` 24、`X` 20、`V` 4、`COL` 3，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。1.3.1 起公众号不再写摘要、稿件里不出现任何学生姓名（署名只留身份）、每章小标题以 `01`/`02`/`03` 开头并逐章空行（`W-FMT-001` error、`W-FMT-002` warn）。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
+**门禁一：合规**（`check_post.py`，79 条）。分组为 `TXT` 26、`W` 24、`X` 21、`V` 4、`COL` 4，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。1.3.1 起公众号不再写摘要、稿件里不出现任何学生姓名（署名只留身份）、每章小标题以 `01`/`02`/`03` 开头、标题前后各空一行（`W-FMT-001` error、`W-FMT-002` warn）。1.4.0 起公众号正文不足 2000 字（不含图注、声明、标签）直接 error（`W-BODY-001`），每条图注独占一行、上下各空一行（`TXT-025` error、`TXT-026` warn），一批笔记的开场要在设问／提问／开门见山／现场细节之间轮换（`COL-004`）。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
 
 **门禁二：人感**（`check_tone.py`，24 条，`T-001`…`T-024`）。只诊断，不改写。它抓模板开场、拿抽象大词充内容、假深刻、强行升华、装饰性比喻、段落长度过于均匀、通篇没有事实锚点，以及 1.3.2 新增的伪诗意空镜句（「就直接放在这里」「一节课告诉你」，`T-021`）。1.3.3 起 emoji 双向管：堆砌算问题（`T-020`），小红书正文 100 字以上一个都没有则给提示（`T-022`）——emoji 要善用，不是禁用，也不是撒满。1.3.6 起单个感叹号、波浪线、语气词、颜文字都算正常写法，冲读者连下「别／不要」则提示改柔和，安全句照旧写硬（`T-024`）。口语化在生成时就写好，成稿只做减法；人感分只作参考，不再作为发布门槛。老师真会用的设问句不算模板。
 

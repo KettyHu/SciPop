@@ -1,6 +1,6 @@
 # check_post.py v2.1 调用说明（给其他 AI / Agent / CI）
 
-**In English.** Interface note for other agents and CI wanting to call `check_post.py` from outside the skill: the minimum invocation, the full flag table, what `--fix` will and will not touch, the JSON schema, exit codes, the 75 rules grouped, and the recommended way an agent should call it (run first, read the report, never claim a pass the linter did not return).
+**In English.** Interface note for other agents and CI wanting to call `check_post.py` from outside the skill: the minimum invocation, the full flag table, what `--fix` will and will not touch, the JSON schema, exit codes, the 79 rules grouped, and the recommended way an agent should call it (run first, read the report, never claim a pass the linter did not return).
 
 `scripts/check_post.py` 是《《科学课堂社媒发布规范》》的机器执行版。**纯 Python 标准库**，无第三方依赖，可直接复制到别的项目里用；规则、阈值、声明模板全部写在脚本内，不依赖本技能的对话上下文。
 
@@ -32,7 +32,7 @@ cat note.txt | python3 check_post.py -p xhs -f -
 | `--out PATH` | 把 `--fix` 结果写到文件 |
 | `--report PATH` | 人类报告另存 `.md` |
 | `--ignore CODES` | 忽略指定规则，逗号分隔 |
-| `--list-rules` | 打印 75 条规则表 |
+| `--list-rules` | 打印 79 条规则表 |
 | `--explain CODE` | 单条规则：级别、说明、修法 |
 | `--selftest` | 内置 7 用例 28 断言 |
 
@@ -67,15 +67,15 @@ cat note.txt | python3 check_post.py -p xhs -f -
 
 `verdict`：`FAIL`（有 error）／`WARN`（只有 warn）／`PASS`。
 
-## 六、规则分组（共 75 条）
+## 六、规则分组（共 79 条）
 
-- `TXT-001…024` 通用 24 条：空稿、长段、重复句、emoji、感叹号、图片括号、单位混用、拉丁学名、绝对化、煽情、医疗功效、商业诱导、外链、声明缺失、强结论无出处、不文明语言、化学式下标、数字单位空格、中英标点、日期格式、图片位过简、引号配对、数据口径。
-- `W-*` 公众号 24 条：标题长度/风格/关键词、正文区间、问好/主题/章节、实验章四要素、总结留空与代写、结语、配图数、章节配图、作者身份（只认身份不认姓名）、发布配套、转载来源、章节编号 `01/02/03`、章节间空行。
-- `X-*` 小红书 20 条：标题长度/钩子、正文区间、开头钩子、标签 3–6 与重复、配图 ≤15、互动引导、段落、外链、封面、配图素材、排期同日、发布时段、作者身份。
+- `TXT-001…026` 通用 26 条：空稿、长段、重复句、emoji、感叹号、图片括号、单位混用、拉丁学名、绝对化、煽情、医疗功效、商业诱导、外链、声明缺失、强结论无出处、不文明语言、化学式下标、数字单位空格、中英标点、日期格式、图片位过简、图片位与正文挤在一行、图注前后缺空行、引号配对、数据口径。
+- `W-*` 公众号 24 条：标题长度/风格/关键词、正文区间（≥2000，不含图注声明）、问好/主题/章节、实验章四要素、总结留空与代写、结语、配图数、章节配图、作者身份（只认身份不认姓名）、发布配套、转载来源、章节编号 `01/02/03`、章节标题前后空行。
+- `X-*` 小红书 21 条：标题长度/钩子、正文区间、开头钩子、标签 3–6 与重复、配图 ≤15、互动引导、段落、外链、封面、配图素材、排期同日、发布时段、作者身份、小标题前后空行。
 - `V-*` 视频 4 条：标题、拍摄归属、标签数、封面处理。
-- `COL-001…003` 合集 3 条：标题重复、首行雷同、篇数。
+- `COL-001…004` 合集 4 条：标题重复、首行雷同、篇数、开场方式雷同。
 
-v2.2 新增：`W-FMT-001`（章节小标题缺 `01/02/03` 编号，error）、`W-FMT-002`（章节前缺空行，warn）。
+v2.3 新增：`TXT-025`（图注与正文挤在同一行或一行塞多条图注，error）、`TXT-026`（图注前后缺空行，warn）、`X-FMT-001`（小红书小标题前后缺空行，warn）、`COL-004`（一批笔记开场方式雷同，warn）；`W-FMT-002` 扩为「章节标题前后缺空行」；`W-BODY-001` 升为 error、下限 2000 字（统计不含图注、声明、标签）。
 
 完整表：`python3 check_post.py --list-rules`。
 
