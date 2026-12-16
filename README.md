@@ -1,355 +1,425 @@
 # SciPop
 
-### A science lesson, written down properly.
-### 把一节科学课，写成值得留下的东西。
+把一节科学课的课件、照片和上课记录，整理成一份可以发布的图文包：一篇公众号文章、几条小红书笔记、配图位置和检查报告。
 
-**科学类社媒创作 · 把一节课变成公众号长文、小红书笔记和短视频脚本。** From one lesson to a WeChat article, Xiaohongshu notes, image prompts and a Word pack.
+**中文** · [English](#english)
 
-A science class already contains a publishable story: a demo that worked, a titration that failed twice, a field trip with bad weather, a journal club argument. It rarely gets published, because the material is a 40-page deck, 60 phone photos and a video nobody has time to cut.
-
-SciPop takes those files and produces a checked publishing pack: one WeChat article, two to four Xiaohongshu notes, image prompts, a schedule, a manifest of where every figure came from, and a report from three rule engines. The engines are plain Python with no dependencies, and all return exit codes, so the same draft always gets the same verdict.
-
-一节科学课里本来就有可以写的东西：成功了的演示、失败了两次的滴定、下雨的野外考察、吵起来的文献讨论。它们很少被写出来，因为手头的材料是 40 页课件、60 张手机照片和一段没人有空剪的视频。
-
-SciPop 用 AI 把这些文件整理成一份可核查的发布包：一篇公众号长文、二到四篇小红书笔记（含图文位与图片清单）、排期、记录每张图出处的素材清单，以及四道规则引擎给出的结论。四个引擎都是纯标准库 Python，都返回退出码，同一份稿子永远得到同一个判定。
-
-**Site · 介绍页：** <https://kettyhu.github.io/SciPop/> — 页面上的版本号、规则条数与命令都取自仓库里的脚本。The page is a static site under `site/`, served by GitHub Pages.
-
-**Two more pages · 另两页：** [EBC 生化社](https://kettyhu.github.io/SciPop/ebc/) · [ANSAPRA](https://kettyhu.github.io/ANSAPRA/). The three pages link to each other: the club publishes, SciPop runs the pipeline, ANSAPRA handles paper reading.
-
-```
-courseware ─┐
-photos     ─┼─► media + manifest ─► draft ─► compliance gate ─► tone gate ─► reference gate ─► pack.docx
-video      ─┘                                    79 rules         24 rules        citation check
-```
-
-**Contents · 目录**
-
-- [Who this is for · 适用对象](#who-this-is-for--适用对象)
-- [What one run gives you · 一次运行得到什么](#what-one-run-gives-you--一次运行得到什么)
-- [Two ways to run it · 两种用法](#two-ways-to-run-it--两种用法)
-- [The gates · 门禁](#the-gates--门禁)
-- [Any science subject · 适用于所有科学学科](#any-science-subject--适用于所有科学学科)
-- [How it differs · 与同类项目的差别](#how-it-differs--与同类项目的差别)
-- [What it refuses to do · 它拒绝做的事](#what-it-refuses-to-do--它拒绝做的事)
-- [Repository map · 仓库结构](#repository-map--仓库结构)
-- [Quickstart · 快速开始](#quickstart--快速开始)
-- [Releases and updates · 发布与更新](#releases-and-updates--发布与更新)
-- [AI-generated, and reviewed · AI 生成与人工复核](#ai-generated-and-reviewed--ai-生成与人工复核)
-- [Disclaimer · 免责声明](#disclaimer--免责声明)
-- [Credit and license · 来源与授权](#credit-and-license--来源与授权)
+项目主页：[kettyhu.github.io/SciPop](https://kettyhu.github.io/SciPop/)　第一次用可以先看：[docs/quickstart.md](docs/quickstart.md)
 
 ---
 
-## Who this is for · 适用对象
+## 它能做什么
 
-Any teacher, teaching assistant, club officer or student who has to turn a real class into something readable. The inputs are the ones people actually have:
+你把手头已经有的东西交给它：
 
-| Input · 输入 | What it can be · 形式 | What SciPop does with it · 处理方式 |
-|---|---|---|
-| Courseware · 课件 | PDF or PPTX, 10 to 80 pages | pulls one figure per page, keeps the page ID, drafts the theory section from the deck |
-| Photos · 照片 | phone photos, mixed orientation | fixes EXIF rotation, drops near-duplicates, sorts into theory / procedure / result / candid |
-| Video · 录像 | a lab clip or a classroom recording | samples frames as stills, references the video by filename, never embeds it |
-| Written records · 文字记录 | meeting notes, teaching-research minutes, transcripts | condenses into what we did, what went wrong, what we changed |
-| Older posts · 旧稿 | past articles | used as a style reference, numbers never copied without a source |
-
-The meeting-notes row is the one people underrate. A department that meets every Thursday and keeps no minutes ends up with nothing to show at the end of term. One page of "we tried this, it failed because of that, next time we change this" is the cheapest institutional memory a science department can keep.
-
-表格里最容易被忽略的是「文字记录」。每周四开教研会、却从不留纪要的科组，学期末拿不出任何可查的东西。一页「我们试了什么、因为什么失败、下次改什么」，是最便宜的一份科组记忆。
-
----
-
-## What one run gives you · 一次运行得到什么
-
-One Word file, not a chat log:
-
-| # | Section · 部分 | Contents · 内容 |
-|---|---|---|
-| 1 | WeChat article · 公众号长文 | title options under 64 characters, abstract, five-part body with inline `（图片：…）` slots, image-slot table, author line, declaration block, publishing checklist |
-| 2 | Xiaohongshu pack · 小红书笔记包 | 2–4 standalone notes: recommended title plus 8 style variants under 20 characters, body 200–800 characters, cover direction, image order, 3–6 topic tags, author and declarations |
-| 3 | Image list · 图片清单 | for each cover and key figure: how to shoot it for real first, then a capture/diagram fallback; an AI prompt only as the last resort, with the model named in the caption |
-| 4 | Schedule · 排期 | date, platform, piece, time, note. One piece a day, not everything on the same evening |
-| 5 | Gate report · 门禁报告 | compliance, tone and image-provenance verdicts, with rule codes, evidence and suggested fixes |
-| 6 | Manifest · 素材清单 | every embedded figure traced to its source ID and origin (`course` / `photo` / `video_frame` / `screenshot` / `diagram` / `ai`): `p001-1`, `ph-02`, `vd-01f1` |
-
-The manifest is the part that matters three months later. When someone asks where a diagram came from, the answer is a page number in a deck, not a guess.
-
-三个月后真正有用的是素材清单。有人问某张图哪来的，答案是课件第几页，而不是「大概是我拍的」。
-
-Two smaller outputs exist for people who do not want the whole pack: `build_article_docx.py` produces a single article with embedded figures and numbered captions, and a plain Markdown draft works if you only need text.
-
-Both builders place real files, they do not draw anything. Each `（图片：图注｜@p001-1）` becomes the actual image, centred at the column width, with a caption numbered `图 1｜…` underneath, so the Word article is ready to paste into an editor with figures already in position. A slot whose id has no file behind it is either a hard failure (`--require-media`) or a grey placeholder listed in the appendix.
-
-两个构建器只摆真实文件，不画图。稿子里的 `（图片：图注｜@p001-1）` 会被替换成真正那张图，居中、限制在栏宽、下面自动编号 `图 1｜…`，导进编辑器就是图文排好版的样子。id 查不到文件时，要么直接失败（`--require-media`），要么留灰色占位并在附录里列出来。
-
----
-
-## Two ways to run it · 两种用法
-
-### A. As an AI skill · 作为 AI 技能
-
-The skill ships as a release asset. Every version hands you a folder that is already the right shape.
-
-```text
-1. Open Releases and download scipop-skill-v<version>.zip
-2. Unzip: one folder, scipop/, containing SKILL.md and everything it needs
-3. Drop that folder into your agent's skills directory, restart the agent
-```
-
-| Runtime · 运行环境 | Folder location · 放置位置 |
+| 你有的 | 可以是 |
 |---|---|
-| Doubao / 豆包 office mode | `<User Data>\.doubao\agent_mode\workspace\.user_skills\scipop` |
+| 课件 | 这节课的 PDF 或 PPTX |
+| 照片 | 手机拍的实验、板书、学生作品 |
+| 录像 | 一段操作或课堂录像（可选） |
+| 文字记录 | 教研会纪要、课堂要点、以前发过的推文 |
+
+它整理出一份 Word 文件（`pack.docx`），里面有六个部分：
+
+| 部分 | 内容 |
+|---|---|
+| 1. 公众号文章 | 标题、正文、配图位置、作者署名、原创声明。正文按「问好 → 主题 → 开场 → 原理 → 实验 → 结语」来写 |
+| 2. 小红书笔记 | 2–4 条，每条有推荐标题和 8 种风格的备选标题（≤20 字）、正文（200–800 字）、封面建议、配图顺序、3–6 个话题标签 |
+| 3. 图片清单 | 每个配图位置该拍什么，可以用哪张已有素材 |
+| 4. 发布排期 | 哪天发哪个平台、哪一篇 |
+| 5. 检查报告 | 合规、语气、图片出处、文献四类检查的结果和修改建议 |
+| 6. 素材清单 `media_manifest.json` | 每张图来自哪里：课件第几页、哪张照片、视频第几帧 |
+
+只要其中一样也可以单独生成：`article` 只出公众号文章，`notes` 只出小红书笔记。
+
+## 怎么用
+
+### 方法一：装进 AI 助手（不用碰命令行）
+
+1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v1.4.1.zip`
+2. 解压，得到一个 `scipop` 文件夹（里面第一个文件是 `SKILL.md`）
+3. 把这个文件夹放进助手存放技能的目录，然后重启助手
+
+| 助手 | 放在哪里 |
+|---|---|
+| 豆包（办公模式） | `<User Data>\.doubao\agent_mode\workspace\.user_skills\scipop` |
 | Claude Code | `~/.claude/skills/scipop` |
-| Any runtime that reads `SKILL.md` folders | its own `skills/` directory |
+| 其他能读 `SKILL.md` 的助手 | 它自己的 `skills/` 目录 |
 
-Then talk normally: 「这是这节课的课件和照片，出一份公众号＋小红书的发布包」. The skill also triggers on 教研会议记录, 出推文, 拆小红书, 过一下规范, 去 AI 味.
+装好之后直接跟助手说：
 
-之后直接说人话就行：「这份教研纪要整理成记录」「这篇稿子过一下规范」「看看像不像 AI 写的」。技能由课件、课堂记录、会议纪要、「出推文」「拆小红书」这类词触发。
+> 这是我们这节化学课的课件和照片，帮我出一份公众号和小红书的发布包。
 
-### B. As a command line tool · 作为命令行工具
+也可以说「把这份教研纪要整理成推文」「这篇稿子帮我过一下规范」「拆成小红书笔记」。
 
-No install, no API key, no pip. Python 3.9 or newer.
+### 方法二：用命令行
+
+需要 Python 3.9 或更新版本。检查和抽图只用 Python 自带的标准库；生成 Word 要装 `python-docx` 和 `Pillow`，从 PPTX 抽图要装 `python-pptx`。
 
 ```bash
 git clone https://github.com/KettyHu/SciPop.git
 cd SciPop
 
-python cli/scipop.py doctor      # is everything in place
-python cli/scipop.py demo        # lint a bundled sample, no files needed
-python cli/scipop.py selftest    # both linters test themselves
+python cli/scipop.py doctor     # 检查环境，看目录和脚本齐不齐
+python cli/scipop.py demo       # 用仓库自带的样稿跑一遍检查
+python cli/scipop.py selftest   # 跑脚本自测，最后一行应为 all green
 ```
 
-Seven steps, one entry point:
+命令一览：
+
+| 命令 | 作用 |
+|---|---|
+| `python cli/scipop.py media` | 从课件、照片、录像里抽图，输出到 `media/` 并生成 `media_manifest.json` |
+| `python cli/scipop.py lint` | 合规检查，79 条规则 |
+| `python cli/scipop.py tone` | 语气检查，24 条规则，只提示不改写 |
+| `python cli/scipop.py imagecheck` | 图片出处和分辨率检查，7 条规则 |
+| `python cli/scipop.py refs` | 核对正文里的文献引用 |
+| `python cli/scipop.py pack` | 把写好的 `pack.md` 生成完整的 Word 发布包 |
+| `python cli/scipop.py article` | 把一篇公众号稿生成带图的 Word |
+| `python cli/scipop.py notes` | 把小红书笔记生成每篇一个文件夹（Word + 配图）|
+| `python cli/scipop.py exportimg` | 把 Word 里的图片按原文件导出 |
+| `python cli/scipop.py upgrade` | 从原来的 PPTX 重新提取课件图，图片编号不变 |
+| `python cli/scipop.py doctor` / `demo` / `selftest` | 环境检查 / 样例 / 自测 |
+
+每个命令后面都可以加 `--help`，比如 `python cli/scipop.py lint --help`，会列出全部参数。
+
+一次完整的流程：
 
 ```bash
-# 1. extract media from the courseware, photos and video
+# 1. 抽图：课件、照片、录像 → media/ 和 media_manifest.json
 python cli/scipop.py media --course slides.pdf --course slides.pptx \
-  --photos ./class-photos --video ./lab-clip.mp4 --out ./media
+  --photos ./photos --video ./clip.mp4 --out ./media
 
-# 2. draft the pack against skill/scipop/assets/pack-template.md
+# 2. 写稿：把 skill/scipop/assets/pack-template.md 复制成 pack.md 再填
+#    正文里要放图的位置写成：（图片：图注｜@p001-1）
 
-# 3. compliance gate, 79 rules
-python cli/scipop.py lint -p wechat -f article.md
+# 3. 检查
+python cli/scipop.py lint -p wechat -f wechat.md
 python cli/scipop.py lint -p xhs -f notes.md --collection
+python cli/scipop.py tone -p wechat -f wechat.md
 
-# 4. tone gate, 24 rules
-python cli/scipop.py tone -p wechat -f article.md
-python cli/scipop.py tone -p xhs --dir ./notes
+# 4. 生成 Word 发布包
+python cli/scipop.py pack -f pack.md -o pack.docx --author "李老师" \
+  --manifest media/media_manifest.json --require-media
 
-# 5. build the Word pack, refusing to skip missing figures
-python cli/scipop.py pack -f pack.md -o pack-week12.docx \
-  --author "李老师" --manifest media/media_manifest.json --require-media
-
-# 6. or just one article
-python cli/scipop.py article -f article.md -o article.docx
-
-# 7. hand the pictures over at original bytes (dragging files, not copying out of Word)
-python cli/scipop.py exportimg -d pack-week12.docx -o 配图-原图
+# 5. 导出原图：发布时上传这些文件，不要从 Word 里复制
+python cli/scipop.py exportimg -d pack.docx -o 配图
 ```
 
-Flags after the verb are forwarded to the underlying script, so `python cli/scipop.py lint --help` prints the linter's full contract. Exit codes are the same everywhere: `0` clean, `1` warnings, `2` errors.
+退出码有三种：`0` 全部通过，`1` 有警告（自己判断要不要改），`2` 有错误（改完再发）。
 
-子命令把剩余参数原样转给底层脚本，所以 `lint --help` 看到的就是检查器自己的参数表。退出码统一：`0` 通过、`1` 有 warn、`2` 有 error。
+`--require-media` 的意思是：稿子里写了 `@p001-1`，就必须能在 `media/` 里找到对应的文件，缺图直接报错。不加这个参数时，缺的图会留一个灰色占位，并在附录里列出来。
 
----
+## 发布前要满足的几条要求
 
-## The gates · 门禁
+下面是最常碰到的几条。规则写在检查脚本里，出错时会给出规则编号和改法。
 
-All three are standard library only, deterministic, and callable from CI or a shell script.
+| 项目 | 要求 |
+|---|---|
+| 公众号标题 | 不超过 64 字 |
+| 公众号正文 | 不少于 2000 字（图注、声明、标签不算），建议 2000–2500 字 |
+| 公众号结构 | 不写摘要；每章小标题以 `01` `02` `03` 开头，标题前后各空一行 |
+| 小红书篇数 | 一次 2–4 条，一条只讲一个点 |
+| 小红书标题 | 不超过 20 字，emoji 最多 1 个 |
+| 小红书正文 | 200–800 字（平台上限 1000）|
+| 图片 | 每条图注单独占一行，图注上下各空一行 |
+| 署名 | 不出现学生姓名，只写身份（如「EBC 生化社」）|
+| 开场 | 同一批稿子的开场要在设问、提问、开门见山、现场细节之间轮换 |
 
-**Gate 1: compliance** (`check_post.py`, 79 rules). Groups: `TXT` 26, `W` 24, `X` 21, `V` 4, `COL` 4. It checks title and body length red lines, declaration blocks, author identity, image-slot density, chemical subscripts and unit spacing, punctuation pairing, schedule collisions, duplicate tags, and the editing limits of the target format. Since 1.3.1 the WeChat article has no abstract block, no student name may appear anywhere (the byline carries a role only), and every section heading starts with `01`/`02`/`03` with a blank line before and after it (`W-FMT-001` error, `W-FMT-002` warn). Since 1.4.0 a WeChat body below 2,000 characters (notes, declarations and tags excluded) is an error (`W-BODY-001`), each image note occupies its own line with blank lines around it (`TXT-025` error, `TXT-026` warn), and the opening of each batch has to rotate between a question, a direct question, a conclusion first, and a scene detail (`COL-004`). `--fix` repairs mechanical problems only (subscripts, `mL`, punctuation, image brackets). `--report` writes a readable file. `--ignore CODE` suppresses one rule, and the reason belongs in the pack.
+完整规则可以在 `skill/scipop/references/` 里看，或者运行 `python cli/scipop.py lint --list-rules`。
 
-**Gate 2: tone** (`check_tone.py`, 24 rules, `T-001` to `T-024`). It diagnoses and never rewrites. It flags template openers, abstract nouns standing in for content, fake depth, forced uplift, decorative metaphor, paragraphs that all have the same length, drafts with no factual anchor, and — since 1.3.2 — pseudo-poetic zero-information lines such as "just put it right here" or "one lesson tells you" (`T-021`). Since 1.3.3 it reads emoji both ways: a pile-up is a finding (`T-020`), and a Xiaohongshu body of 100+ characters with none at all gets an advisory nudge (`T-022`) — emoji are supposed to be used, not banned and not sprinkled. Since 1.3.6 a single exclamation mark, a wave dash, a particle and a kaomoji are normal writing, and hard negation aimed at the reader is softened — while safety sentences stay firm (`T-024`). Colloquial voice is written in at generation time; the finished draft is only trimmed. The 0–100 human score is advisory and no longer a release gate.
+## 四类检查
 
-**门禁一：合规**（`check_post.py`，79 条）。分组为 `TXT` 26、`W` 24、`X` 21、`V` 4、`COL` 4，管标题与正文字数红线、声明块、作者身份、图片位密度、化学式下标与单位空格、标点配对、排期撞车、标签重复、目标格式的编辑上限。1.3.1 起公众号不再写摘要、稿件里不出现任何学生姓名（署名只留身份）、每章小标题以 `01`/`02`/`03` 开头、标题前后各空一行（`W-FMT-001` error、`W-FMT-002` warn）。1.4.0 起公众号正文不足 2000 字（不含图注、声明、标签）直接 error（`W-BODY-001`），每条图注独占一行、上下各空一行（`TXT-025` error、`TXT-026` warn），一批笔记的开场要在设问／提问／开门见山／现场细节之间轮换（`COL-004`）。`--fix` 只修机械错误，`--report` 出人读的报告，`--ignore CODE` 定点忽略一条并在报告里写理由。
-
-**门禁二：人感**（`check_tone.py`，24 条，`T-001`…`T-024`）。只诊断，不改写。它抓模板开场、拿抽象大词充内容、假深刻、强行升华、装饰性比喻、段落长度过于均匀、通篇没有事实锚点，以及 1.3.2 新增的伪诗意空镜句（「就直接放在这里」「一节课告诉你」，`T-021`）。1.3.3 起 emoji 双向管：堆砌算问题（`T-020`），小红书正文 100 字以上一个都没有则给提示（`T-022`）——emoji 要善用，不是禁用，也不是撒满。1.3.6 起单个感叹号、波浪线、语气词、颜文字都算正常写法，冲读者连下「别／不要」则提示改柔和，安全句照旧写硬（`T-024`）。口语化在生成时就写好，成稿只做减法；人感分只作参考，不再作为发布门槛。老师真会用的设问句不算模板。
-
-**Gate 3: references** (`check_references.py`; workbook by `build_reference_excel.py`). For drafts carrying scientific claims, it checks that every in-text `[R#]` resolves to a reference row, each row has paper, source link, original matching sentence and social-media claim, and no `unverified` / `conflict` row ships unresolved. Literature comes from a real PubMed MCP search or a first-hand courseware / textbook source; titles, links, identifiers and quotes are never fabricated. The pack ships a `reference-{topic}.xlsx`, and the author must reopen each source link and match it against the draft word by word before ticking originality.
-
-**门禁三：文献**（`check_references.py`；对照表由 `build_reference_excel.py` 生成）。含科学主张的稿件，正文 `[R#]` 都能解析到清单行；每行有论文、原文链接、原文相符句与社媒语句；`unverified` / `conflict` 未处置不能发布。文献必须来自真实 PubMed 检索或一手课件 / 教材来源，标题、链接、标识符、引文一律不得编造。随包交 `reference-{主题}.xlsx`；发布前作者逐条点开链接，与稿件逐字核对一致，再勾原创声明。
-
-**Gate 4: images** (`check_media.py`, 7 rules, `MED-001`…`MED-007`). Published images are real photos, courseware captures, video frames or own diagrams; an AI-generated image is an exception that must carry the model name in its caption ("AI 生成：<model>") and in the manifest's `ai_model`. `--no-ai` forbids AI images outright, `--backfill` fills `origin` on older manifests. The checker reads only the manifest, never the pixels.
-
-**门禁四：图片**（`check_media.py`，7 条，`MED-001`…`MED-007`）。发布用图只收课堂实拍、课件/教材截图、视频帧、自绘示意；AI 生成图是例外，必须同时满足图注写「AI 生成：{模型名}」、manifest 里 `ai_model` 写同一个模型，且不拿它当封面。`--no-ai` 严格模式直接禁 AI 图，`--backfill` 给旧清单按 `kind` 补 `origin`。检查器只读清单，不碰图片本身。
-
-**Not a gate, but the step everyone gets wrong: delivery.** A DOCX keeps the picture at its original bytes — the builder only sets the display width. Copying the picture out of Word and pasting it into an editor puts a screen-resolution bitmap on the clipboard (a 12 cm figure arrives at roughly 454 px), which is why sharp source images still look blurred after publishing. `export_docx_images.py` writes every picture back out at its original bytes, in body order, with a manifest of pixels, display width and effective DPI; `--min-dpi` (default 150) exits 2 when a picture cannot hold up at the size it is shown.
-
-**交付这一步最容易做错**：DOCX 里存的是原图字节，构建时只改显示宽度；从 Word 复制图片粘贴出去，剪贴板给的是屏幕分辨率位图（12 cm 图约 454 px），所以源图再清，发出来也糊。`export_docx_images.py` 把成稿里的图按正文顺序原字节导出（`配图-原图/01.jpg`…）并给出像素／显示宽度／有效 dpi，`--min-dpi`（默认 150）不达标返回 2。发布时拖文件，别复制。
-
-
-A run on a real draft looks like this:
-
-```text
-合规 · wechat · article.md
-2297 字 / 6 段 / 图片位 9 / 声明 3 类
-结论 PASS（error 0 / warn 2 / info 1）
-
-人感 · wechat · article.md
-人感分 96/100 · 模板句密度 0.4/100 字
-结论 WARN（T-015 全篇无第一人称）
-```
-
-Order matters. Tone rewriting runs after compliance, because rewriting for style is exactly where declarations, author lines and image slots disappear. The linters run again on the rewritten text. The pack builder refuses to embed a figure whose ID is not in the manifest.
-
-One thing the tone gate is not: a claim that the text was written without a model. It exists so a reader can get through the paragraph without tripping over stock phrasing, four-item lists and a closing uplift. Every draft in this repository is still AI-drafted and labelled that way further down.
-
-顺序是有原因的。去 AI 味放在合规之后，因为「为了不像模板」而改写时，最先丢的往往是声明、作者身份和图片位。改写完再跑一遍门禁。打包时，manifest 里查不到的图直接报错，而不是留一个空位。
-
-顺带说清一件容易被误读的事：这条门禁不是为了证明「不是 AI 写的」，它只为可读性——把套话、堆叠的破折号、每段一样长这些读着累的东西拿掉。本仓库的稿子仍然由 AI 起草，并且在下文明确标注。
-
----
-
-## Any science subject · 适用于所有科学学科
-
-The structure comes from the shape of a class, not from biology. Rules were written against courseware, photos, procedures and conclusions, so a physics error analysis and a field survey go through the same 75 checks as a titration.
-
-| Subject · 学科 | Example input · 示例输入 | Works because · 为什么能跑 |
-|---|---|---|
-| Biology · 生物 | dissection photos, microscopy, genetics slides | procedure and result are separate slots, so a failed stain is still publishable |
-| Chemistry · 化学 | titration curves, synthesis, safety briefing | subscript and unit rules are in the checker, not in a prompt |
-| Physics · 物理 | error analysis, circuit builds, measurement labs | conclusions are allowed to be a table, not a narrative |
-| Earth science · 地理 | field surveys, weather logs, rock samples | photos sorted by location instead of by step |
-| Astronomy · 天文 | observation nights, long exposures | long-exposure images keep their own caption block |
-| Engineering and STEM clubs · 工程与科创 | builds, prototypes, competition logs | meeting-notes block fits design reviews |
-
-Validated across biology, chemistry, physics, earth science and STEM club material. A class with no wet lab still passes: the rules never ask for a bench, a reagent or a hypothesis.
-
-已验证的输入包括生物、化学、物理、地理与科创社团的课程材料。没有湿实验的课同样能过：规则从不要求实验台、试剂或假设，只要求「这节课发生了什么」写得清楚。
-
----
-
-## How it differs · 与同类项目的差别
-
-Around Chinese social platforms, open-source work mostly falls into three families. Each was checked on GitHub on 2026-11-28.
-
-| Family · 类型 | Projects · 代表项目 | Good at · 擅长 | Leaves to you · 留给你的 |
+| 检查 | 脚本 | 规则数 | 查什么 |
 |---|---|---|---|
-| One-prompt generators · 一句话生成 | `HisMax/RedInk` (≈5.7k stars), `whotto/Video_note_generator` (≈1.8k) | speed, image polish | whether the science is right, declarations, teacher voice, archives |
-| Document converters · 文档转换 | `hugohe3/ppt-master` (≈80k) | layout fidelity, native shapes | it makes slides, not platform copy |
-| Skill collections · 技能合集 | `agency-agents`, `awesome-agent-skills`, `baoyu-skills` | breadth | no vertical owned end to end |
+| 合规 | `check_post.py` | 79 | 标题和正文字数、原创声明、作者署名、配图密度、化学式下标、单位写法、标点、排期冲突、标签重复、段落过长等 |
+| 语气 | `check_tone.py` | 24 | 套话开头、「赋能」这类空泛大词、强行升华、装饰性比喻、段落一样长、没有事实细节等。只提示，不改原文 |
+| 图片出处 | `check_media.py` | 7 | 每张图有没有来源记录；AI 生成的图有没有在图注写模型名；分辨率够不够 |
+| 文献 | `check_references.py` | — | 正文的 `[R#]` 能不能对上文献表；表里有没有还没处理完的 `unverified` / `conflict` 条目 |
 
-SciPop sits somewhere else, and no project was found already there:
+检查只看文本和清单，不会改你的内容。`--fix` 可以自动修机械问题（化学式下标、单位大小写、标点、图注括号格式）。
 
-1. The unit of work is one class, with page IDs for figures and an experiment summary that stays blank until the person who ran it fills it in.
-2. Compliance and tone are two separate engines with stable codes and exit codes, so a reviewer can argue with rule `W-AUTH-001` instead of arguing about taste.
-3. The output is a multi-section Word file plus a provenance manifest, which a department can archive or hand to an editor.
-4. The same engine ships twice: a CLI, and a versioned skill release for teachers who only talk to an agent.
-5. There is no growth layer. No ranking advice, no engagement patterns, nothing about how a feed decides what to show.
+还有一件容易出错的事：**从 Word 里复制图片，贴进编辑器会变模糊。** Word 文件里存的是图片原文件，但复制到剪贴板时给的是屏幕分辨率的截图。发布时请直接上传 `exportimg` 导出的原图。`--min-dpi`（默认 150）会在图片不够清晰时返回错误。
 
-SciPop 站在另一个位置：以「一节课」为单位，图片带页号，实验总结留给真正上课的人；合规与人感是两套独立引擎，各有稳定 code 与退出码，审稿时能指着 `W-AUTH-001` 讨论而不是凭感觉；产物是多章节 Word 加素材出处清单，科组可以归档、可以交给编辑；同一套引擎以 CLI 和按版本发布的技能两种形态分发；没有增长层，不写排序、不写互动套路。
+## 适合什么样的课
 
-Honest limits, since a comparison table usually hides them:
+不限学科。只要这节课有课件、有照片，或者有一段课堂记录，就能用。
 
-- SciPop does not generate images. It writes prompts and places real photos. If you want illustrated posts, RedInk-style tools are better at that. If you do make a cover somewhere else, drop the file into `media/` and give it an id; the builder embeds it like a classroom photo.
-- It does not publish. Posting stays a manual action in your own account.
-- It says nothing about reach, and that is a policy, not an oversight.
-- The rule set is tuned for Chinese-language education content. Other languages run through the structure, without the platform-specific checks.
+| 学科 | 可以放什么 |
+|---|---|
+| 生物 | 解剖照片、显微镜照片、遗传学课件 |
+| 化学 | 滴定曲线、合成实验、安全培训材料 |
+| 物理 | 误差分析、电路搭建、测量实验 |
+| 地理 | 野外调查、天气记录、岩石标本 |
+| 天文 | 观星活动、长曝光照片 |
+| 工程 / 科创社团 | 制作过程、原型测试、比赛记录 |
 
-对照表通常会把短板藏起来，这里直接写出来：它不生成图片，只写提示词、放真实照片；它不发布，发布永远是在你自己的账号里手动完成；它对「有多少人会看到」没有任何说法，这是政策，不是疏漏；规则按中文教育内容调过，其他语言能走结构，但不含各平台特有检查。
+没有实验的课也能用，规则里没有要求必须有实验台或试剂。
 
-Star counts were observed on 2026-11-28 and will drift. They describe scale, not quality.
+## 它不会做的事
 
----
+- 不会编数据。浓度、温度、产率、引文都必须来自课件或任课老师，没有的数字就留空。
+- 不会替你写实验总结。模板里的「实验总结」栏是空的，由上过这节课的人自己写。
+- 不会生成图片。它会写每个图位该拍什么，优先用真实照片、课件截图和视频帧。AI 生成图只能算例外，并且要在图注和素材清单里写明是哪个模型生成的。
+- 不会帮你发布。它不登录平台、不保存账号信息、不读取平台数据，发布由你自己操作。
+- 不会给流量建议。不写怎么涨粉、怎么上热门，`tools/policy_check.py` 会拦下这类措辞。
 
-## What it refuses to do · 它拒绝做的事
-
-These are enforced in code, not listed as values:
-
-1. Invent facts. Concentrations, temperatures, yields, success rates and quotations come from the courseware or from the teacher. A missing number is written as a gap.
-2. Write the lab summary. The `实验总结` block ships empty with a placeholder. The model did not run the experiment.
-3. Strip compliance furniture. Greetings, declarations, author lines, image slots, tags and schedule rows survive every rewrite pass.
-4. Add distribution advice. Any wording about ranking or promotion fails `tools/policy_check.py`.
-5. Degrade quietly. A missing figure, a missing manifest entry or a missing dependency stops the build with a message.
-
-第 2 条最容易被误读成「AI 偷懒」。它不是：一段被模型编出来的实验结论，会跟着这篇稿子被存档、被引用、被下一届学生当成事实。留空是唯一诚实的做法。
-
----
-
-## Repository map · 仓库结构
+## 仓库结构
 
 ```text
 SciPop/
-├── cli/scipop.py              # one entry point for six steps
-├── skill/scipop/              # the release zip is exactly this folder
-│   ├── SKILL.md               # triggers, structure rules, workflow
-│   ├── references/            # 10 documents: platforms, compliance, tone, media, prompts
-│   ├── scripts/               # 5 scripts: 2 linters, 3 builders
-│   ├── assets/pack-template.md
-│   └── agents/                # agent manifests
-├── docs/
-│   ├── quickstart.md          # clone to first pack in ten minutes
-│   ├── pipeline.md            # what each stage promises and how it fails
-│   └── comparison.md          # the longer version of the table above
-├── site/                      # the landing page served at kettyhu.github.io/SciPop
-├── examples/demo-lesson/      # a sample article with expected verdicts
-├── tools/
-│   ├── package_skill.py       # builds the release zip
-│   └── policy_check.py        # skill shape and wording guard
-├── .github/workflows/         # ci.yml, release.yml
+├── cli/scipop.py                 # 命令行入口，上面所有命令都从这里进
+├── skill/scipop/                 # 技能本体，Release 里的 zip 就是打包这个文件夹
+│   ├── SKILL.md                  # 给 AI 助手看的说明：什么时候触发、怎么写、怎么交付
+│   ├── references/               # 15 份规范文档：各平台写法、规则说明、图片与文献流程
+│   ├── scripts/                  # 11 个脚本：检查、抽图、导出图片、生成 Word
+│   ├── assets/pack-template.md   # 发布包模板
+│   └── agents/                   # 助手配置文件（豆包、OpenAI）
+├── docs/                         # quickstart 上手 / pipeline 流程 / comparison 对比 / versioning 版本规则
+├── site/                         # 项目主页
+├── examples/demo-lesson/         # 一篇示例稿和它应有的检查结果
+├── tools/                        # package_skill.py 打发布包，policy_check.py 查措辞
+├── .github/workflows/            # CI、GitHub Pages、自动发布
 ├── VERSION
 ├── CHANGELOG.md
 ├── DISCLAIMER.md
-└── README.md
+└── LICENSE
 ```
+
+## 版本和更新
+
+- 版本号只有一个来源：根目录的 `VERSION` 文件（当前是 1.4.1）。
+- 每次改动都记在 `CHANGELOG.md`，中英双语。改动大小怎么对应 MAJOR / MINOR / PATCH，见 [docs/versioning.md](docs/versioning.md)。
+- 推一个 `vX.Y.Z` 格式的标签，GitHub Actions 会自动从 `skill/scipop/` 打出 `scipop-skill-vX.Y.Z.zip` 挂到 Release。所以 Release 里的包和标签对应的源码是一致的。
+- 提交说明的格式是 `type(scope): 中文摘要 / English summary`。
+
+## 使用前请知道
+
+- 这是一个独立项目，和微信、小红书、抖音、哔哩哔哩、微博、知乎，以及任何学校、社团、竞赛组织都没有关系。平台名称只用来说明产物发到哪里。
+- 项目不登录平台、不保存账号信息、不调用发布接口、不抓取平台数据。发出去的内容由发布者负责，包括内容是否准确、图片使用是否经过同意、隐私和版权。
+- 完整声明见 [DISCLAIMER.md](DISCLAIMER.md)。
+
+## 关于 AI 参与
+
+这个仓库的 README、`docs/`、`CHANGELOG.md` 和大部分代码，由维护者提出需求、AI 助手（豆包）起草初版，再由维护者实际运行、测试和修改。技能里的规则文本改自 EBC 生化社 2025 年底起使用的内部发稿规范。
+
+## 来源和许可
+
+SciPop 来自广州外国语学校 AP&AL 的 EBC 生化社（EcoBioChem Alliance）每周发推文时用的内部规范。公开版去掉了校名和单一学科的限制：机构名统一写成 `{机构}`，示例覆盖多个学科。
+
+- 代码（`cli/`、`tools/`、`skill/scipop/scripts/`、`.github/workflows/`）：MIT
+- 文档和规则文本（`skill/scipop/references/`、`assets/`、`docs/`、README）：CC BY 4.0，注明出处即可复用
+
+细则见 [LICENSE](LICENSE)。
 
 ---
 
-## Quickstart · 快速开始
+## English
+
+SciPop turns the slides, photos, video and notes from one science lesson into a publishing pack: a WeChat article, a few Xiaohongshu notes, image slots and a check report.
+
+Project home: [kettyhu.github.io/SciPop](https://kettyhu.github.io/SciPop/) · First time here? Read [docs/quickstart.md](docs/quickstart.md).
+
+### What it does
+
+Give it what you already have:
+
+| You have | It can be |
+|---|---|
+| Slides | The lesson's PDF or PPTX |
+| Photos | Lab work, the whiteboard, student work, taken on a phone |
+| Video | A clip of the procedure or the class (optional) |
+| Written notes | Meeting minutes, key points, a past article |
+
+You get one Word file (`pack.docx`) with six parts:
+
+| Part | What is in it |
+|---|---|
+| 1. WeChat article | Title, body, image slots, author line, originality statement. Body follows: greeting → topic → opening → theory → experiment → closing |
+| 2. Xiaohongshu notes | Two to four notes. Each has a recommended title plus eight title options in different styles (≤20 characters), body (200–800 characters), a cover idea, image order and three to six hashtags |
+| 3. Image list | What to shoot for each image slot, and which existing material can fill it |
+| 4. Schedule | Which piece goes out on which platform, and when |
+| 5. Check report | Results and suggested fixes from the compliance, tone, image and reference checks |
+| 6. Media manifest `media_manifest.json` | Where each figure came from: a slide page, a photo file, a video frame |
+
+Need only one piece? `article` builds the WeChat article alone; `notes` builds the Xiaohongshu notes alone.
+
+### How to use it
+
+#### Option 1: install it as an AI skill
+
+1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v1.4.1.zip`.
+2. Unzip it. You get one folder, `scipop`, with `SKILL.md` inside.
+3. Put that folder into your assistant's skills directory and restart the assistant.
+
+| Assistant | Where the folder goes |
+|---|---|
+| Doubao (office mode) | `<User Data>\.doubao\agent_mode\workspace\.user_skills\scipop` |
+| Claude Code | `~/.claude/skills/scipop` |
+| Any assistant that reads `SKILL.md` | Its own `skills/` directory |
+
+Then just ask:
+
+> Here are the slides and photos from this week's chemistry class. Make a WeChat article and a Xiaohongshu pack for me.
+
+You can also ask it to turn meeting minutes into a post, check a draft before publishing, or split an article into Xiaohongshu notes.
+
+#### Option 2: use the command line
+
+Python 3.9 or newer. Checking and media extraction use only the standard library. Building Word files needs `python-docx` and `Pillow`; pulling figures out of a PPTX needs `python-pptx`.
 
 ```bash
-git clone https://github.com/KettyHu/SciPop.git && cd SciPop
-python cli/scipop.py doctor
-python cli/scipop.py demo
+git clone https://github.com/KettyHu/SciPop.git
+cd SciPop
+
+python cli/scipop.py doctor     # check the skill folder and scripts
+python cli/scipop.py demo       # run the checks on a bundled sample
+python cli/scipop.py selftest   # run the script self-tests; should end with all green
 ```
 
-`doctor` reports the skill folder, the seven scripts and optional imports. `demo` runs the compliance and tone gates on a bundled sample. Then `docs/quickstart.md` walks through the first full pack.
+Commands:
 
-`doctor` 检查技能目录、七个脚本和可选依赖；`demo` 用内置样稿跑合规与人感两道门禁；之后按 `docs/quickstart.md` 走第一份完整发布包。
+| Command | What it does |
+|---|---|
+| `python cli/scipop.py media` | Extract figures from slides, photos and video into `media/`, and write `media_manifest.json` |
+| `python cli/scipop.py lint` | Compliance check, 79 rules |
+| `python cli/scipop.py tone` | Tone check, 24 rules, reports only, never rewrites |
+| `python cli/scipop.py imagecheck` | Image origin and resolution check, 7 rules |
+| `python cli/scipop.py refs` | Check in-text references against the reference list |
+| `python cli/scipop.py pack` | Build the full Word pack from `pack.md` |
+| `python cli/scipop.py article` | Build a single WeChat article as a Word file with figures |
+| `python cli/scipop.py notes` | Build one folder per Xiaohongshu note (Word file plus its images) |
+| `python cli/scipop.py exportimg` | Export the pictures inside a Word file at their original bytes |
+| `python cli/scipop.py upgrade` | Re-extract slide figures from the original PPTX, keeping their IDs |
+| `python cli/scipop.py doctor` / `demo` / `selftest` | Environment check / sample run / self-test |
 
----
+Every command accepts `--help`, for example `python cli/scipop.py lint --help`, which lists all its flags.
 
-## Releases and updates · 发布与更新
+A full run looks like this:
 
-- `VERSION` holds the only version number. `CHANGELOG.md` records every change in Chinese and English; the bump-by-magnitude rule and per-change steps live in [docs/versioning.md](docs/versioning.md).
-- A `vX.Y.Z` tag triggers `release.yml`, which rebuilds `scipop-skill-vX.Y.Z.zip` from `skill/scipop/` and attaches it to the release, so a download matches the tagged source.
-- Commit messages follow `type(scope): 中文摘要 / English summary`, with a body listing what changed and which files moved.
-- Before tagging, the maintainer runs `selftest`, `policy_check` and `package_skill --check`.
+```bash
+# 1. extract media: slides, photos, video -> media/ and media_manifest.json
+python cli/scipop.py media --course slides.pdf --course slides.pptx \
+  --photos ./photos --video ./clip.mp4 --out ./media
 
-版本号只写在 `VERSION`，双语改动记录在 `CHANGELOG.md`；按改动幅度升 MAJOR / MINOR / PATCH，规则与每次必做步骤见 [docs/versioning.md](docs/versioning.md)。打 `vX.Y.Z` 标签会触发 `release.yml` 重建 `scipop-skill-vX.Y.Z.zip` 并挂到 release，保证下载包与标签源码一致；commit 用「类型(scope): 中文 / English」，正文写清改了哪些文件；维护者打标签前先跑三套检查。
+# 2. write the draft: copy skill/scipop/assets/pack-template.md to pack.md and fill it in
+#    an image slot in the text looks like: （图片：图注｜@p001-1）
 
----
+# 3. run the checks
+python cli/scipop.py lint -p wechat -f wechat.md
+python cli/scipop.py lint -p xhs -f notes.md --collection
+python cli/scipop.py tone -p wechat -f wechat.md
 
-## AI-generated, and reviewed · AI 生成与人工复核
+# 4. build the Word pack
+python cli/scipop.py pack -f pack.md -o pack.docx --author "Ms. Li" \
+  --manifest media/media_manifest.json --require-media
 
-This README was written by an AI assistant (Doubao) from the maintainer's requirements and the repository's actual files, then read and corrected by the maintainer. The same applies to `DISCLAIMER.md`, `docs/`, `CHANGELOG.md` and the release notes, and to most of `cli/`, `tools/`, the workflows and the skill package: drafted with an AI assistant, then run, tested and fixed by hand.
+# 5. export original images: upload these files when publishing, do not copy from Word
+python cli/scipop.py exportimg -d pack.docx -o images
+```
 
-Rule texts were rewritten from an internal editorial guideline that predates this repository. Claims about other projects come from their public repositories as observed on the dates above. Anything that could not be checked against the scripts or those sources was left out rather than filled in.
+Exit codes: `0` everything passed, `1` warnings (read them and decide), `2` errors (fix before publishing).
 
-The tone gate deserves one sentence of its own, because it is easy to read backwards. It is there to keep the output readable, not to make it look like it was written without a model: it removes stock phrasing, stacked dashes and paragraphs that all run the same length. Every draft produced here is still AI-drafted, and this repository says so.
+`--require-media` means every `@p001-1` in the draft must have a matching file in `media/`, or the build stops. Without it, a missing figure becomes a grey placeholder and is listed in the appendix.
 
-这份 README 由 AI 助手（豆包）依据维护者提出的需求和仓库真实文件写成，再由维护者逐段核对修改。`DISCLAIMER.md`、`docs/`、`CHANGELOG.md`、发布说明，以及 `cli/`、`tools/`、工作流和技能包的大部分内容同样如此：AI 起草，人工运行、测试、修正。规则文本改自维护者早于本仓库存在的内部编辑规范；关于其他项目的数据来自其公开仓库在上文标注日期的观测。凡是无法用脚本或来源核实的说法，一律不写。
+### Rules to meet before publishing
 
-「去 AI 味」这条门禁要单独说明一句：它只负责可读性，删的是套话、堆叠的破折号和长度一律的段落，不代表内容不是 AI 写的。这里产出的稿子仍然由 AI 起草，本仓库从头到尾都这么标注。
+These are the ones people run into most. The rules are enforced by the check scripts, which name the rule code and how to fix it.
 
----
+| Item | Requirement |
+|---|---|
+| WeChat title | 64 characters or fewer |
+| WeChat body | At least 2,000 characters (captions, statements and tags excluded); 2,000–2,500 works best |
+| WeChat layout | No abstract; each section heading starts with `01`, `02`, `03`; one blank line before and after each heading |
+| Xiaohongshu count | Two to four notes per run, one point per note |
+| Xiaohongshu title | 20 characters or fewer, at most one emoji |
+| Xiaohongshu body | 200–800 characters (platform limit 1,000) |
+| Images | One caption per line, with a blank line before and after it |
+| Byline | No student names, role only (for example "EBC") |
+| Openings | Rotate between a rhetorical question, a direct question, the conclusion up front, and a scene detail across a batch |
 
-## Disclaimer · 免责声明
+The complete list is in `skill/scipop/references/`, or run `python cli/scipop.py lint --list-rules`.
 
-SciPop is independent and unofficial. It has no affiliation with, and no authorisation, sponsorship or endorsement from, Tencent or WeChat, Xiaohongshu, ByteDance or Douyin, Bilibili, Weibo, Zhihu, any school, club, competition body or standards organisation. Platform names appear only to describe what an output is for. All trademarks belong to their owners.
+### The four checks
 
-The project never logs in to a platform, never holds credentials, never calls a publishing API, never scrapes and never reads platform analytics. Anything published with SciPop is the user's own content, and the user is responsible for accuracy, image consent, privacy, copyright and for following the rules of whatever platform they use.
+| Check | Script | Rules | What it looks at |
+|---|---|---|---|
+| Compliance | `check_post.py` | 79 | Title and body length limits, originality statement, byline, image-slot density, chemistry subscripts, unit style, punctuation, schedule clashes, duplicate tags, overlong paragraphs |
+| Tone | `check_tone.py` | 24 | Stock openers, vague filler words, forced uplift, decorative metaphors, paragraphs that all run the same length, drafts with no concrete detail. Reports only; never edits your text |
+| Image origin | `check_media.py` | 7 | Whether each image has an origin record, whether AI-made images name their model in the caption, whether resolution is high enough |
+| References | `check_references.py` | — | Whether every `[R#]` matches a row in the reference list, and whether any `unverified` or `conflict` row is still unresolved |
 
-Full text: [DISCLAIMER.md](DISCLAIMER.md).
+The checks read text and manifests; they never change your content. `--fix` repairs mechanical problems only: chemistry subscripts, unit capitalisation, punctuation, caption bracket format.
 
-SciPop 是独立的非官方项目，与腾讯／微信公众号、小红书、字节跳动／抖音、哔哩哔哩、微博、知乎，以及任何学校、社团、竞赛组织或标准机构均无隶属、授权、赞助或背书关系；出现平台名称只为说明产物用途，商标归各自权利人。项目不登录平台、不保存凭据、不调用发布接口、不抓取页面、不读取平台数据。发布内容属于用户自己的内容，真实性、肖像同意、隐私、著作权与平台规则由发布者负责。完整声明见 [DISCLAIMER.md](DISCLAIMER.md)。
+One more thing people get wrong: **copying a picture out of Word and pasting it into an editor makes it blurry.** The Word file stores the original image, but the clipboard gets a screen-resolution bitmap. Upload the files written by `exportimg` instead. `--min-dpi` (default 150) returns an error when an image is not sharp enough for the size it is shown at.
 
----
+### What subjects it works for
 
-## Credit and license · 来源与授权
+Any subject. If the lesson has slides, photos, or a written record, it can be used.
 
-SciPop grew out of the publishing standard of a high-school biochemistry club, EBC · EcoBioChem Alliance at Guangzhou Foreign Language School AP&AL, written by KettyHu in late 2025 and used for a year of weekly posts. The public edition generalises it: no school name in the runtime, institutional strings are `{机构}` placeholders, examples cover several subjects.
+| Subject | What you can put in |
+|---|---|
+| Biology | Dissection photos, microscope images, genetics slides |
+| Chemistry | Titration curves, synthesis labs, safety briefings |
+| Physics | Error analysis, circuit builds, measurement labs |
+| Earth science / geography | Field surveys, weather logs, rock samples |
+| Astronomy | Observation nights, long-exposure photos |
+| Engineering / STEM clubs | Builds, prototype tests, competition logs |
 
-Code (`cli/`, `tools/`, `skill/scipop/scripts/`, workflows) is MIT. Text and rules (`skill/scipop/references/`, `assets/`, `docs/`, prose) are CC BY 4.0 with attribution. Details in [LICENSE](LICENSE).
+Lessons without a lab work too. Nothing in the rules asks for a bench or a reagent.
 
-项目源自广州外国语学校 AP&AL 的 EBC 生化社（EcoBioChem Alliance）内部发布规范（KettyHu，2025 年末起用于每周更新一年）。公开版做了通用化：运行时不带校名，机构名用 `{机构}` 占位，示例覆盖多个学科。代码 MIT，文本与规则 CC BY 4.0，注明出处即可复用，细则见 [LICENSE](LICENSE)。
+### What it does not do
+
+- It does not make up numbers. Concentrations, temperatures, yields and quotations come from the slides or the teacher; a missing number stays blank.
+- It does not write the lab summary. That box ships empty and is filled in by the person who ran the lesson.
+- It does not generate images. It says what to shoot for each slot and uses real photos, slide captures and video frames first. AI-made images are an exception and must name the model in the caption and in the manifest.
+- It does not publish for you. It never logs in to a platform, stores account details, or reads platform data.
+- It gives no reach advice. Nothing about growing followers or trending; `tools/policy_check.py` rejects that wording.
+
+### Repository layout
+
+```text
+SciPop/
+├── cli/scipop.py                 # command-line entry point for every command above
+├── skill/scipop/                 # the skill itself; the release zip is this folder
+│   ├── SKILL.md                  # instructions for the AI assistant: triggers, structure, delivery
+│   ├── references/               # 15 reference documents: platforms, rule details, media and reference workflow
+│   ├── scripts/                  # 11 scripts: checks, media extraction, image export, Word builders
+│   ├── assets/pack-template.md   # publishing pack template
+│   └── agents/                   # assistant manifests (Doubao, OpenAI)
+├── docs/                         # quickstart / pipeline / comparison / versioning
+├── site/                         # project home page
+├── examples/demo-lesson/         # a sample article and its expected check results
+├── tools/                        # package_skill.py (release zip), policy_check.py (wording guard)
+├── .github/workflows/            # CI, GitHub Pages, release
+├── VERSION
+├── CHANGELOG.md
+├── DISCLAIMER.md
+└── LICENSE
+```
+
+### Versions and releases
+
+- The version number lives in one place: the `VERSION` file at the repo root (currently 1.4.1).
+- Every change is recorded in `CHANGELOG.md` in Chinese and English. How change size maps to MAJOR / MINOR / PATCH is in [docs/versioning.md](docs/versioning.md).
+- Pushing a `vX.Y.Z` tag makes GitHub Actions build `scipop-skill-vX.Y.Z.zip` from `skill/scipop/` and attach it to the release, so the zip matches the tagged source.
+- Commit messages follow `type(scope): 中文摘要 / English summary`.
+
+### Before you use it
+
+- This is an independent project. It is not connected to WeChat, Xiaohongshu, Douyin, Bilibili, Weibo, Zhihu, or any school, club or competition. Platform names only describe where the output is meant to go.
+- The project never logs in to a platform, stores credentials, calls a publishing API, or scrapes platform data. Whatever you publish is your own content, and you are responsible for its accuracy, image consent, privacy and copyright.
+- Full statement: [DISCLAIMER.md](DISCLAIMER.md).
+
+### How AI was involved
+
+The README, `docs/`, `CHANGELOG.md` and most of the code in this repository were drafted by an AI assistant (Doubao) at the maintainer's request, then run, tested and edited by the maintainer. The rule texts in the skill are adapted from the internal publishing guideline that EBC has used since late 2025.
+
+### Credit and license
+
+SciPop comes from the internal publishing guideline of EBC (EcoBioChem Alliance) at Guangzhou Foreign Language School AP&AL, written for its weekly posts. The public edition drops the school name and the single-subject focus: institution names are written as `{机构}` placeholders and the examples cover several subjects.
+
+- Code (`cli/`, `tools/`, `skill/scipop/scripts/`, `.github/workflows/`): MIT
+- Documents and rule texts (`skill/scipop/references/`, `assets/`, `docs/`, README): CC BY 4.0 with attribution
+
+See [LICENSE](LICENSE) for details.
