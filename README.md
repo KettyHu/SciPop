@@ -139,6 +139,11 @@ python cli/scipop.py exportimg -d pack.docx -o 配图
 
 检查只看文本和清单，不会改你的内容。`--fix` 可以自动修机械问题（化学式下标、单位大小写、标点、图注括号格式）。
 
+**关于语气检查，有两点要说明：**
+
+- 语气检查只能标出套话和空泛表达，不能保证稿子读起来自然。最终口吻主要还是取决于你调用的模型本身；在可以切换模型的 AI 平台上，建议换不同模型跑同一批素材，对比哪一版更自然。
+- 语气是个比较复杂的问题，当前这版检查器只做诊断、不改写，输出生硬的地方仍会受模型本身限制。这部分以后可能继续完善。
+
 还有一件容易出错的事：**从 Word 里复制图片，贴进编辑器会变模糊。** Word 文件里存的是图片原文件，但复制到剪贴板时给的是屏幕分辨率的截图。发布时请直接上传 `exportimg` 导出的原图。`--min-dpi`（默认 150）会在图片不够清晰时返回错误。
 
 ## 适合什么样的课
@@ -352,6 +357,11 @@ The complete list is in `skill/scipop/references/`, or run `python cli/scipop.py
 
 The checks read text and manifests; they never change your content. `--fix` repairs mechanical problems only: chemistry subscripts, unit capitalisation, punctuation, caption bracket format.
 
+**About the tone check:**
+
+- The tone check can only flag stock phrases and vague wording; it cannot guarantee a natural voice. How natural the draft sounds depends mainly on the model you call. On a platform that lets you switch models, run the same material through different models and compare the drafts.
+- Tone is a hard problem. The current checker diagnoses only and does not rewrite; stiff phrasing may still come from the model itself. This part may be refined later.
+
 One more thing people get wrong: **copying a picture out of Word and pasting it into an editor makes it blurry.** The Word file stores the original image, but the clipboard gets a screen-resolution bitmap. Upload the files written by `exportimg` instead. `--min-dpi` (default 150) returns an error when an image is not sharp enough for the size it is shown at.
 
 ### What subjects it works for
@@ -366,6 +376,7 @@ Any subject. If the lesson has slides, photos, or a written record, it can be us
 | Earth science / geography | Field surveys, weather logs, rock samples |
 | Astronomy | Observation nights, long-exposure photos |
 | Engineering / STEM clubs | Builds, prototype tests, competition logs |
+| Humanities / social studies | Classroom photos and other material |
 
 Lessons without a lab work too. Nothing in the rules asks for a bench or a reagent.
 
