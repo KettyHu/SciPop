@@ -46,10 +46,12 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 NOISE_FLOOR = 2.0          # above this the frame counts as grainy
 WB_CAP = 0.12              # never shift a channel more than 12%
 NEUTRAL_CHROMA = 30.0      # mean R/G/B spread above this = the colour IS the subject
-LEVELS_CUTOFF = {"photo": 0.4, "frame": 0.3, "slide": 0.0}
-SATURATION = {"photo": 1.06, "frame": 1.06, "slide": 1.0}
+# frames: the glow IS the subject, so no tonal stretch and no saturation lift —
+# stretching a dark frame turns "green-blue glow in a dark room" into flat cyan.
+LEVELS_CUTOFF = {"photo": 0.3, "frame": 0.0, "slide": 0.0}
+SATURATION = {"photo": 1.04, "frame": 1.0, "slide": 1.0}
 UNSHARP = {"photo": (1.2, 90, 3), "frame": (1.0, 80, 4), "slide": (0.8, 60, 3)}
-SHADOW_GAMMA = {"photo": 0.94, "frame": 0.94, "slide": 1.0}
+SHADOW_GAMMA = {"photo": 0.96, "frame": 0.97, "slide": 1.0}
 JPEG_QUALITY = 92
 
 

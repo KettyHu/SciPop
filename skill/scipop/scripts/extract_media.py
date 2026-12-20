@@ -152,12 +152,42 @@ def _effective_dpi(page, xref: int, width: int) -> float:
     return width / (widest_pt / 72.0)
 
 
+def _pdfium_open(path: str):
+    """Optional PDFium backend. MuPDF paints PowerPoint's soft-mask shapes as
+    solid white rectangles; PDFium applies the mask, so prefer it when present."""
+    try:
+        import pypdfium2 as pdfium
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        return pdfium.PdfDocument(path)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _pdfium_render(doc, page_index: int, dpi: int):
+    """(png bytes, width, height) from PDFium, or None to fall back."""
+    if doc is None:
+        return None
+    try:
+        img = doc[page_index].render(scale=dpi / 72).to_pil()
+        buf = io.BytesIO()
+        img.save(buf, "PNG")
+        return buf.getvalue(), img.width, img.height
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def extract_pdf(path: str, idx: Index, min_px: int,
                 pages: str = "auto", pdf_dpi: int = PDF_DPI_DEFAULT) -> list[str]:
     import pymupdf
 
     notes = []
     doc = pymupdf.open(path)
+    pdfium_doc = _pdfium_open(path)
+    if pdfium_doc is None:
+        notes.append("%s: 渲染后端 pymupdf（`pip install pypdfium2` 可避免 PowerPoint "
+                     "软遮罩被画成白框）" % os.path.basename(path))
     for page_index in range(doc.page_count):
         page = doc[page_index]
         embeds = page.get_images(full=True)
@@ -169,11 +199,17 @@ def extract_pdf(path: str, idx: Index, min_px: int,
         render = pages == "all" or (
             pages == "auto" and (has_text or drawings >= PAGE_DRAW_MIN))
         if render:
-            pix = page.get_pixmap(dpi=pdf_dpi)
-            idx.add(kind="course", data=pix.tobytes("png"), ext=".png", src=path,
+            shot = _pdfium_render(pdfium_doc, page_index, pdf_dpi)
+            backend = "pdfium"
+            if shot is None:
+                pix = page.get_pixmap(dpi=pdf_dpi)
+                shot = (pix.tobytes("png"), pix.width, pix.height)
+                backend = "pymupdf"
+            data, pixel_w, pixel_h = shot
+            idx.add(kind="course", data=data, ext=".png", src=path,
                     page=page_index + 1, item_id="p%03d-page" % (page_index + 1),
-                    width=pix.width, height=pix.height,
-                    note="整页 %d dpi 渲染（矢量页别抽压缩图）" % pdf_dpi)
+                    width=pixel_w, height=pixel_h,
+                    note="整页 %d dpi 渲染（%s，矢量页别抽压缩图）" % (pdf_dpi, backend))
         for img in embeds:
             xref, smask, width, height = img[0], img[1], img[2], img[3]
             if width < min_px or height < min_px:
