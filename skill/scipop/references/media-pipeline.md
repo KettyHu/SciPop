@@ -86,7 +86,8 @@ PDF 里有两类东西，对应两种抽法：
 - 手机实拍短边别低于 1000 px，低了重拍；脚本不靠放大救清晰度。
 
 > 已知限制：PowerPoint 导出的 PDF 里，带发光/软边的形状可能被写成「白底矩形 + 软遮罩」，MuPDF 渲染时遮罩没生效，标题或按钮后会留白框。遇到这种页改从 PowerPoint 直接「另存为图片」，或换 PDFium 渲染。
-- 还有一层坑，2026-12-20 实测撞到：PPT 里用了本机没装的字体时，PDF 里嵌的是导出那台机器的字体（版式对、字形也对），而 PowerPoint 自己「导出为图片」会把字体**换掉**（字变宋体、间距变）。两条路都只是近似，交付前挑 1–2 页跟原始截图人眼对一遍，再决定用哪条。
+- 课件要真正清晰，2026-12-21 验证可行的次序是：**先把 PPT 自带的字体装上，再让本机 PowerPoint 导出**。Canva 一类工具会把字体嵌进 pptx（`ppt/fonts/*.fntdata`），那是 EOT 外壳：去掉开头 182–254 字节的 EOT 头（长度 = 文件长 − `FontDataSize`，header 偏移 4 字节）就是标准 TTF，拷进 `%LOCALAPPDATA%\Microsoft\Windows\Fonts` 并写 `HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts` 即可。字体到位后 PowerPoint COM `Slide.Export(path, "PNG", 4000, 2250)` 导出的页面与设计稿一致（鲁米诺课件实测 8 页平均色差 1.2–1.9/255，无白带、无换字）。
+- 反过来，缺字体时两条路都会坏，别拿它们的输出当交付：PDF 导出会把带软遮罩的白色形状拍平成实心白块（讲义里那次是标题后面一条白纸带），PowerPoint 导出则直接换字体（粗黑体 → 宋体，字距也变）。
 - 视频帧别做色调拉伸：暗场提亮和自动色阶一起上，绿色蓝光会被拉成刺眼的青白，不再是实验里那束光。`polish_images.py` 的 `frame` 档因此只提亮 + 锐化。
 
 ## 一之二、美化图片：`polish_images.py`（只调像素，不生成）
