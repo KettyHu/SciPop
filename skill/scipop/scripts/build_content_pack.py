@@ -45,6 +45,7 @@ TABLE_ROW = re.compile(r"^\s*\|(.+)\|\s*$")
 
 MEDIA: dict[str, str] = {}
 MEDIA_STATS = {"inserted": 0, "missing": 0, "slots": 0}
+NARROWED: list[tuple[str, int, float]] = []   # 原生像素不够铺满、按 dpi 收窄的图
 
 
 def set_cjk_font(run, name: str = CJK_BODY) -> None:
@@ -255,12 +256,22 @@ def photo_width_cm(path: str) -> float:
             w, h = im.size
         aspect = w / h if h else 1.6
     except Exception:  # noqa: BLE001
-        aspect = 1.6
+        w, aspect = 0, 1.6
     if aspect < 0.85:      # tall phone shot (3:4 / 9:16)
-        return 9.5
-    if aspect > 1.75:      # slide screenshot / banner (16:9)
-        return 14.5
-    return 12.0
+        target = 9.5
+    elif aspect > 1.75:    # slide screenshot / banner (16:9)
+        target = 14.5
+    else:
+        target = 12.0
+    if not w:
+        return target
+    # 放大只会更糊：显示宽度不超过"原生像素 / 180 dpi"的物理宽度
+    cap = w / 180 * 2.54
+    if cap < target - 0.05:
+        width = max(6.0, round(cap, 1))
+        NARROWED.append((os.path.basename(path), w, width))
+        return width
+    return target
 
 
 def insert_photo(doc, desc: str, path: str) -> None:
@@ -554,6 +565,10 @@ def main(argv=None) -> int:
     size = os.path.getsize(path) / 1024
     print(f"built {path} ({size:.0f} KB) · images {MEDIA_STATS['inserted']}/{MEDIA_STATS['slots']}"
           f" · missing {MEDIA_STATS['missing']}")
+    if NARROWED:
+        print(f"  ! {len(NARROWED)} 张图按原生像素收窄了显示宽度（不放大，放大必糊）：")
+        for name, px, width in NARROWED[:8]:
+            print(f"    {name} 宽 {px}px -> 显示 {width} cm")
     if args.require_media and MEDIA_STATS["missing"]:
         print("unresolved image slots — fix the @id references or add the missing photos",
               file=sys.stderr)

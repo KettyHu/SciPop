@@ -79,18 +79,33 @@ def resolve(ref: str) -> str | None:
     return None
 
 
+DPI_FLOOR = 180          # below this a picture starts to look soft in Word
+NARROWED: list[tuple[str, int, float]] = []
+
+
 def photo_width(path: str) -> float:
     try:
         from PIL import Image
         with Image.open(path) as im:
+            px = im.width
             ratio = im.width / im.height if im.height else 1.6
     except Exception:  # noqa: BLE001
-        ratio = 1.6
+        px, ratio = 0, 1.6
     if ratio < 0.85:
-        return 8.6
-    if ratio > 1.75:
-        return 14.0
-    return 12.5
+        target = 8.6
+    elif ratio > 1.75:
+        target = 14.0
+    else:
+        target = 12.5
+    if not px:
+        return target
+    # 放大只会更糊：显示宽度不超过"原生像素 / 180 dpi"的物理宽度
+    cap = px / DPI_FLOOR * 2.54
+    if cap < target - 0.05:
+        width = max(6.0, round(cap, 1))
+        NARROWED.append((os.path.basename(path), px, width))
+        return width
+    return target
 
 
 def add_rich(par, text):
@@ -241,6 +256,10 @@ def main(argv=None) -> int:
     size = os.path.getsize(args.out) / 1024
     print(f"built {args.out} ({size:.0f} KB) · assets {n} · "
           f"images {STATS['inserted']}/{STATS['slots']} · missing {STATS['missing']}")
+    if NARROWED:
+        print(f"  ! {len(NARROWED)} 张图按原生像素收窄了显示宽度（不放大，放大必糊）：")
+        for name, px, width in NARROWED[:8]:
+            print(f"    {name} 宽 {px}px -> 显示 {width} cm")
     if args.require_media and STATS["missing"]:
         return 3
     return 0

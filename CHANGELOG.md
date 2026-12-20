@@ -6,6 +6,23 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 - （无） · none
 
+## [1.5.0] — 2026-12-20
+
+### Fixed · 修复
+
+- **The pictures were soft at the source, not in Word.** A 30-page deck produced eight `1600×900` slide figures — about 80 dpi once rendered from a 1440 pt page — and Word had not compressed them at all (the bytes inside the DOCX matched `media/` to the byte). `extract_media.py` now renders whole pages at **200 dpi** (`pNNN-page.png`, `4000×2250` on a 16:9 page) whenever a page carries at least 20 characters of text or 120 vector drawings, and skips embedded rasters whose effective resolution on the page is under 150 dpi (the page render already holds them). New flags: `--pdf-pages auto|all|none`, `--pdf-dpi` (300 for print). A missing `python-pptx`, or a PPTX that fails to open, now falls back to the same-named PDF instead of producing nothing.
+  **图是糊在源头，不是 Word 压的。** 一份 30 页课件抽出 8 张 `1600×900` 的页图，等于 80 dpi 渲染；DOCX 里的字节与 `media/` 完全一致，Word 一个字都没压。`extract_media.py` 现在按 **200 dpi 整页渲染**（16:9 页 `4000×2250`）：页面含 ≥20 字符文本或 ≥120 个矢量绘图就渲染整页，页内有效 dpi <150 的内嵌位图跳过（整页图里已经有）。新增 `--pdf-pages auto|all|none`、`--pdf-dpi`（印刷用 300）。缺 `python-pptx` 或 pptx 打不开时回退同目录同名 PDF，不再一张图都出不来。
+
+### Added · 新增
+
+- **Pixel-only image clean-up: `scripts/polish_images.py` (v1.0, 18 assertions).** EXIF rotation → grey-world white balance (capped at ±12%, only for near-neutral photo scenes) → shadow lift → auto levels with `preserve_tone=True` → median denoise only above a noise threshold → saturation +6% → one UnsharpMask pass; the `slide` profile only sharpens lightly and leaves colour alone. It keeps the pixel dimensions, writes to `media/polished/`, and records `polish{version, profile, actions[], generated:false, source}` per item plus `polished{method: "… no generative model"}` on the manifest. `--revert` restores every reference; `--dry-run` plans without writing. **No generative model, no super-resolution, no inpainting, no redraw** — the more aggressive version turned a chemiluminescence glow red by stretching each channel separately and by "correcting" a colour that was the subject.
+  **像素级美化：`scripts/polish_images.py`（v1.0，18 条断言）。** EXIF 转正 → 灰世界白平衡（±12% 封顶，仅接近中性的照片）→ 暗部提亮 → `preserve_tone=True` 的自动色阶 → 噪声超阈值才中值降噪 → 饱和度 +6% → 一次 UnsharpMask；`slide` 档只轻锐化、不动颜色。尺寸不变，写进 `media/polished/`，manifest 每条记 `polish{generated:false, source}`、顶部记 `polished{method:"… no generative model"}`。`--revert` 全部还原，`--dry-run` 只出计划。**没有生成模型、没有超分、没有补细节、没有重绘**——第一版逐通道拉伸 + 强行白平衡，把化学发光的蓝光"校正"成整张偏红。
+
+- **`polish` command in the CLI, and images can no longer be stretched in Word.** `python cli/scipop.py polish` runs the new step. `build_article_docx.py` and `build_content_pack.py` now cap a picture's display width at its native pixels ÷ 180 dpi (floor 6 cm) and print every narrowed picture (`宽 800px -> 显示 11.3 cm`) at the end of the build, so a small figure can be narrowed but never blown up.
+  **CLI 新增 `polish`；Word 里不再放大图片。** `build_article_docx.py`、`build_content_pack.py` 给显示宽度加「原生像素 ÷ 180 dpi」上限（不低于 6 cm），构建末尾逐条打印被收窄的图（`宽 800px -> 显示 11.3 cm`）——小图可以变窄，不能被撑大。
+
+- **Docs.** The hard-constraint table gains 「图片清晰度」「图片美化」; `references/media-pipeline.md` gains 「抽图分辨率」 and 「美化边界」; `checklist.md` and `content-pack.md` follow; `docs/pipeline.md` documents the new step and its exit codes.
+  **文档。** 硬约束表加「图片清晰度」「图片美化」，`media-pipeline.md` 增加「抽图分辨率」「美化边界」两节，`checklist.md`、`content-pack.md`、`docs/pipeline.md` 同步。
 ## [1.4.1] — 2026-12-11
 
 ### Fixed · 修复

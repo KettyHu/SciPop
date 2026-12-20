@@ -4,19 +4,28 @@
 
 What it does
 ------------
-1. PDF courseware  -> every embedded raster image, tagged with page number.
+1. PDF courseware  -> whole-page renders at a real resolution (200 dpi by
+   default) for any page that carries text or vector art, plus every embedded
+   raster image that is high enough resolution to stand on its own.
 2. PPTX courseware -> every picture shape, tagged with slide number and slide title.
 3. Photo folder    -> normalised copies (EXIF rotation fixed) plus capture time.
 4. Video folder    -> listed for the "（视频：…）" slots (no frame extraction).
 
-Every item gets a stable id (`p012-3`, `s07-2`, `ph-01`) that the pack file can
-reference as `（图片：说明｜@p012-3）`. Duplicate pixels are collapsed so a logo
-repeated on 20 slides is reported once.
+A slide exported to PDF is mostly vector text: extracting the embedded rasters
+gives you the 600 px JPEG the author pasted, and a slide screenshot taken off
+the screen gives you 80 dpi. Rendering the page at 200 dpi is what actually
+keeps the text readable once the picture is 14 cm wide in Word, and it is the
+same page the student saw — nothing is redrawn.
+
+Every item gets a stable id (`p012-3`, `p012-page`, `s07-2`, `ph-01`) that the
+pack file can reference as `（图片：说明｜@p012-3）`. Duplicate pixels are
+collapsed so a logo repeated on 20 slides is reported once.
 
 Usage
 -----
     python extract_media.py --course deck.pdf --photos ./photos --out ./media
     python extract_media.py --course deck.pptx --video ./clips --out ./media
+    python extract_media.py --course deck.pdf --pdf-dpi 300 --pdf-pages all
 """
 
 from __future__ import annotations
@@ -33,6 +42,10 @@ import sys
 from datetime import datetime
 
 MIN_PX_DEFAULT = 160
+PDF_DPI_DEFAULT = 200      # 14 cm wide in Word needs ~220 dpi to look clean
+PAGE_TEXT_MIN = 20         # a page with this much real text is a slide, not a photo dump
+PAGE_DRAW_MIN = 120        # same for a page drawn with vector shapes
+MIN_EFFECTIVE_DPI = 150    # below this the embedded raster loses to a page render
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".avi", ".mkv"}
 
@@ -125,17 +138,50 @@ class Index:
         return item
 
 
-def extract_pdf(path: str, idx: Index, min_px: int) -> list[str]:
+def _effective_dpi(page, xref: int, width: int) -> float:
+    """How many pixels per inch this raster actually lands at on the page."""
+    try:
+        rects = page.get_image_rects(xref)
+    except Exception:  # noqa: BLE001
+        return 0.0
+    if not rects:
+        return 0.0
+    widest_pt = max(getattr(r, "width", 0) or 0 for r in rects)
+    if not widest_pt:
+        return 0.0
+    return width / (widest_pt / 72.0)
+
+
+def extract_pdf(path: str, idx: Index, min_px: int,
+                pages: str = "auto", pdf_dpi: int = PDF_DPI_DEFAULT) -> list[str]:
     import pymupdf
 
     notes = []
     doc = pymupdf.open(path)
     for page_index in range(doc.page_count):
         page = doc[page_index]
-        for img in page.get_images(full=True):
-            xref, smask = img[0], img[1]
-            width, height = img[2], img[3]
+        embeds = page.get_images(full=True)
+        has_text = len(page.get_text().strip()) >= PAGE_TEXT_MIN
+        try:
+            drawings = len(page.get_drawings())
+        except Exception:  # noqa: BLE001
+            drawings = 0
+        render = pages == "all" or (
+            pages == "auto" and (has_text or drawings >= PAGE_DRAW_MIN))
+        if render:
+            pix = page.get_pixmap(dpi=pdf_dpi)
+            idx.add(kind="course", data=pix.tobytes("png"), ext=".png", src=path,
+                    page=page_index + 1, item_id="p%03d-page" % (page_index + 1),
+                    width=pix.width, height=pix.height,
+                    note="整页 %d dpi 渲染（矢量页别抽压缩图）" % pdf_dpi)
+        for img in embeds:
+            xref, smask, width, height = img[0], img[1], img[2], img[3]
             if width < min_px or height < min_px:
+                continue
+            eff = _effective_dpi(page, xref, width)
+            if render and 0 < eff < MIN_EFFECTIVE_DPI:
+                notes.append("p%d: 内嵌图 %s 只有 %.0f dpi，整页渲染里已经有了，跳过"
+                             % (page_index + 1, xref, eff))
                 continue
             try:
                 pix = doc.extract_image(xref)
@@ -336,6 +382,12 @@ def main(argv=None) -> int:
     ap.add_argument("--manifest", default=None,
                     help="manifest path (default: <out>/media_manifest.json)")
     ap.add_argument("--min-px", type=int, default=MIN_PX_DEFAULT, help="skip images smaller than this")
+    ap.add_argument("--pdf-pages", default="auto", choices=["auto", "all", "none"],
+                    help="render whole PDF pages: auto = only pages carrying text or "
+                         "vector art; none = only pull embedded rasters")
+    ap.add_argument("--pdf-dpi", type=int, default=PDF_DPI_DEFAULT,
+                    help="page render resolution (default %d, use 300 for print)"
+                         % PDF_DPI_DEFAULT)
     args = ap.parse_args(argv)
     manifest_path = args.manifest or os.path.join(args.out, "media_manifest.json")
 
@@ -357,12 +409,30 @@ def main(argv=None) -> int:
             notes.append(f"missing: {path}")
             continue
         if ext.lower() == ".pdf":
-            notes += extract_pdf(path, idx, args.min_px)
+            notes += extract_pdf(path, idx, args.min_px, args.pdf_pages, args.pdf_dpi)
         elif ext in (".pptx", ".ppt"):
             try:
                 notes += extract_pptx(path, idx, args.min_px)
+            except ImportError:
+                # 没有 python-pptx 就回退到同目录的 PDF，而不是一张图都不出
+                fallback = os.path.splitext(path)[0] + ".pdf"
+                notes.append(f"{os.path.basename(path)}: 缺 python-pptx"
+                             "（`pip install python-pptx` 可抽原始图）")
+                if os.path.exists(fallback):
+                    notes.append(f"  → 回退用 {os.path.basename(fallback)} 整页渲染，"
+                                 f"{args.pdf_dpi} dpi")
+                    notes += extract_pdf(fallback, idx, args.min_px,
+                                         args.pdf_pages, args.pdf_dpi)
+                else:
+                    notes.append("  → 同目录也没有 PDF，这个课件抽不出图")
             except Exception as exc:  # noqa: BLE001
-                notes.append(f"{os.path.basename(path)}: PPTX 读取失败（{exc}），先另存为新版 .pptx")
+                notes.append(f"{os.path.basename(path)}: PPTX 读取失败（{exc}），"
+                             "先另存为新版 .pptx")
+                fallback = os.path.splitext(path)[0] + ".pdf"
+                if os.path.exists(fallback):
+                    notes.append(f"  → 回退用 {os.path.basename(fallback)} 整页渲染")
+                    notes += extract_pdf(fallback, idx, args.min_px,
+                                         args.pdf_pages, args.pdf_dpi)
         else:
             notes.append(f"unsupported course file: {path}")
     if args.photos:

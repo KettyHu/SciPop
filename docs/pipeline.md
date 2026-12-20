@@ -8,6 +8,9 @@ What each stage promises, and how it fails. This is the contract between the scr
 **In:** `--course` (PDF/PPTX, repeatable), `--photos` (folder), `--video` (file), `--out`.
 **Out:** `media/` with page figures, corrected photos and sampled frames; `media_manifest.json` mapping id → file → source → caption hint.
 
+Resolution rule: a page with at least 20 characters of text or 120 vector drawings is rendered whole at **200 dpi** (`pNNN-page.png`), because the embedded rasters of an exported slide are usually 600–1200 px thumbnails. Embedded rasters that land under 150 dpi on the page are skipped and noted. `--pdf-pages auto|all|none`, `--pdf-dpi 300` for print. A PPTX that cannot be opened falls back to the same-named PDF.
+分辨率规则：含 ≥20 字符文本或 ≥120 个矢量绘图的页面按 **200 dpi 整页渲染**（`pNNN-page.png`），因为导出的幻灯片里内嵌位图往往只有 600–1200 px；页内有效 dpi <150 的内嵌图跳过并记 note。`--pdf-pages auto|all|none`，印刷用 `--pdf-dpi 300`；pptx 打不开时回退同目录同名 PDF。
+
 Rules:
 - IDs are stable and come from the source: `p001-1` is page 1, figure 1; `ph-03` is the third photo; `vd-01f1` is the first frame of the first clip.
 - Photos get EXIF rotation applied; near-duplicates are dropped; `--min-px` filters thumbnails.
@@ -78,6 +81,17 @@ A DOCX keeps the original image bytes; what destroys quality is copying a pictur
 **输入**：成稿 markdown、`references.json` 清单；**输出**：一致性结论与 `reference-{主题}.xlsx`（无 openpyxl 降级 CSV）。
 正文 `[R#]` 都能解析到行；每行有论文、链接、原文相符句、社媒语句、状态；`unverified` / `conflict` 未处置报 error，`partial` 提示口径不得超出文献支持；文献必须来自真实 PubMed 检索或一手课件 / 教材来源，禁止编造标题、链接、标识符或引文；发布前作者逐条点开链接逐字核对，再勾原创声明。
 先备脚手架再询问作者是否开启 PubMed 检索；拒绝或连接器不可用留 `unverified` 走手动自查。存疑事实进作者待确认清单；检查器不改写事实层。类比 / 概念讲解句过四问（`concept-analogy-map.md`）；配图按 `science-track.md` §9 图片准确性清单核对。
+
+## Stage 5a · Pixel-only polish (`polish_images.py`)
+
+**In:** `media/media_manifest.json` (or `-d <folder>`).
+**Out:** `media/polished/` plus a manifest whose items point at the polished files and carry `polish{version, profile, actions[], generated:false, source}`.
+
+Rules:
+- Deterministic operations only: EXIF rotation, capped grey-world white balance (photo scenes that are near-neutral), shadow lift, `preserve_tone` auto levels, threshold-gated median denoise, +6% saturation, one UnsharpMask pass.
+- No generative model, no upscaling, no inpainting, no redraw, no crop of content. Dimensions are unchanged.
+- The originals stay in `media/`; `--revert` points the manifest back at them. `--dry-run` writes nothing. Exit 0 on success, 2 on bad arguments.
+**输入**：`media/media_manifest.json`（或 `-d 目录`）。**输出**：`media/polished/` 与改指它的清单，每条带 `polish{generated:false, source}`。只做确定性操作；不生成、不放大、不补内容、不裁切，尺寸不变；原图留在 `media/`，`--revert` 还原。
 
 ## Stage 5b · Image quality and provenance gate (`check_media.py`, 7 rules)
 

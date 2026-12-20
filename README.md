@@ -69,7 +69,8 @@ python cli/scipop.py selftest   # 跑脚本自测，最后一行应为 all green
 
 | 命令 | 作用 |
 |---|---|
-| `python cli/scipop.py media` | 从课件、照片、录像里抽图，输出到 `media/` 并生成 `media_manifest.json` |
+| `python cli/scipop.py media` | 从课件、照片、录像里抽图（PDF 默认 200 dpi 整页渲染），输出到 `media/` 并生成 `media_manifest.json` |
+| `python cli/scipop.py polish` | 像素级美化：色阶 / 白平衡 / 降噪 / 锐化，只调像素不生成，原图保留 |
 | `python cli/scipop.py lint` | 合规检查，79 条规则 |
 | `python cli/scipop.py tone` | 语气检查，24 条规则，只提示不改写 |
 | `python cli/scipop.py imagecheck` | 图片出处和分辨率检查，7 条规则 |
@@ -287,7 +288,8 @@ Commands:
 
 | Command | What it does |
 |---|---|
-| `python cli/scipop.py media` | Extract figures from slides, photos and video into `media/`, and write `media_manifest.json` |
+| `python cli/scipop.py media` | Extract figures from slides, photos and video into `media/` (PDF pages render at 200 dpi), and write `media_manifest.json` |
+| `python cli/scipop.py polish` | Pixel-only clean-up: levels, white balance, denoise, sharpen. Nothing is generated, originals are kept |
 | `python cli/scipop.py lint` | Compliance check, 79 rules |
 | `python cli/scipop.py tone` | Tone check, 24 rules, reports only, never rewrites |
 | `python cli/scipop.py imagecheck` | Image origin and resolution check, 7 rules |

@@ -95,6 +95,8 @@ python scripts/check_media.py -m media/media_manifest.json --no-ai
 python scripts/check_post.py -p wechat -f wechat.md --fix --out wechat.fixed.md
 
 # 3. 生成 Word（--lint 附检查报告；--manifest 按 @id 嵌图；--require-media 缺图即失败）
+# 图先备好：extract_media.py 默认 200 dpi 整页渲染；polish_images.py -m media/media_manifest.json
+# 做像素级美化（只调曝光/噪点/锐度，不生成）；构建器对显示宽度加 180 dpi 封顶。
 python scripts/build_content_pack.py -f pack.md -o 发布包-主题.docx \
   --author "任课教师" --manifest media_manifest.json \
   --require-media --lint lint.txt

@@ -41,7 +41,8 @@ COMMANDS = {
     "article": ("build_article_docx.py", "single WeChat article -> DOCX with figures"),
     "notes": ("build_xhs_notes.py", "Xiaohongshu notes -> one folder per note (DOCX + images)"),
     "upgrade": ("upgrade_media.py", "re-pull course images from the original .pptx (keeps ids)"),
-    "media": ("extract_media.py", "courseware pages / photos / video frames -> media/ + manifest"),
+    "media": ("extract_media.py", "courseware pages at 200 dpi / photos / video frames -> media/ + manifest"),
+    "polish": ("polish_images.py", "pixel-only image clean-up (levels, white balance, denoise, sharpen)"),
     "imagecheck": ("check_media.py", "media gate: provenance and resolution (7 rules)"),
     "exportimg": ("export_docx_images.py", "export a DOCX's pictures at original bytes (never re-encoded)"),
 }

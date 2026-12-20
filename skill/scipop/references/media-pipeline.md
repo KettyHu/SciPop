@@ -42,7 +42,7 @@ python scripts/check_media.py -m media/media_manifest.json --backfill  # 旧清�
 python -m pip install python-docx pymupdf python-pptx pillow imageio-ffmpeg
 ```
 
-缺库时的降级：没有 pymupdf 时 PDF 抽图不可用（PPTX 也走不了，改用另存 PDF 后人工截图）；没有 imageio-ffmpeg 且系统无 ffmpeg 时，视频只列清单、不抽帧，脚本会提示。`check_post.py` 只用标准库，永远可跑。
+缺库时的降级：没有 pymupdf 时 PDF 抽图不可用（PPTX 也走不了，改用另存 PDF 后人工截图）；**没有 python-pptx 时脚本自动改用同目录同名 PDF 做整页渲染**，仍然出图，只是少一层「原始位图」；没有 imageio-ffmpeg 且系统无 ffmpeg 时，视频只列清单、不抽帧，脚本会提示。`check_post.py` 只用标准库，永远可跑；`polish_images.py` 只要 Pillow。
 
 ## 一、抽素材：`extract_media.py`
 
@@ -66,6 +66,54 @@ python scripts/extract_media.py \
 - 小于 160 px 的图标默认丢弃（`--min-px 240` 可调高）；同一张图重复出现只留一份并计数。
 - `--course 课件.pdf` 而同目录有同名 `.pptx` 时，脚本自动改用 pptx 并提示——这一步能救回一倍的清晰度。
 - 已经抽过的旧清单可以补升：`python scripts/upgrade_media.py --manifest media/media_manifest.json --pptx 课件.pptx`，id 与页码不变，只把文件换成原图。
+
+## 一之一、抽图分辨率：图糊的第一个原因
+
+课件页发虚，九成不是 Word 压的，是源图本身就小。真实案例：一份 30 页课件的成稿里 8 张课件页全是 `1600×900`，按 14.5 cm 放进 docx 算出约 280 dpi，看着够——其实是 **80 dpi 截屏**（`1440/72×80`），字边必然是软的。核对过 docx 内嵌字节与 `media/` 里完全一致，Word 没有二次压缩。
+
+PDF 里有两类东西，对应两种抽法：
+
+| 抽法 | 拿到什么 | 什么时候用 |
+|---|---|---|
+| 抽内嵌位图 | 作者当年粘进 PPT 的那张压缩 JPEG，常见 600–1200 px | 整页就是一张照片的页（扫描页、实拍图） |
+| **整页渲染**（默认） | 页面原样重绘，200 dpi → 16:9 页面 `4000×2250`，矢量文字锐利 | 有文字、图表、箭头的讲课页 |
+
+内建规则（`extract_media.py`）：
+
+- 页面文本 ≥20 字符或矢量绘图 ≥120 个，在 `--pdf-pages auto`（默认）下整页渲染成 `pNNN-page.png`。
+- 页内某张内嵌位图的有效 dpi <150 → 跳过，日志记「整页渲染里已经有了」。有效 dpi = 像素宽 ÷（该图页面宽度 pt ÷ 72）。
+- 印刷或封面大图用 `--pdf-dpi 300`（`6000×3375`，单张 2–4 MB）；只要原始位图用 `--pdf-pages none`；`all` 表示每页都渲染。
+- 手机实拍短边别低于 1000 px，低了重拍；脚本不靠放大救清晰度。
+
+> 已知限制：PowerPoint 导出的 PDF 里，带发光/软边的形状可能被写成「白底矩形 + 软遮罩」，MuPDF 渲染时遮罩没生效，标题或按钮后会留白框。遇到这种页改从 PowerPoint 直接「另存为图片」，或换 PDFium 渲染。
+
+## 一之二、美化图片：`polish_images.py`（只调像素，不生成）
+
+```bash
+python scripts/polish_images.py -m media/media_manifest.json --dry-run   # 先看会做什么
+python scripts/polish_images.py -m media/media_manifest.json             # 处理并改指 polished/
+python scripts/polish_images.py -d ./课堂照片 --out ./课堂照片/polished    # 没有清单时
+python scripts/polish_images.py -m media/media_manifest.json --revert    # 全部退回原图
+```
+
+工序，全部确定性、按顺序：
+
+| 步骤 | 做什么 | 边界 |
+|---|---|---|
+| EXIF 转正 | 手机竖拍不再躺倒 | 只在内存里转，写出的文件已正 |
+| 白平衡 | 灰世界，单通道最多 ±12% | **只在 photo 档且画面接近中性（R/G/B 均值极差 ≤30）时做**；彩色光主导的画面自动跳过 |
+| 暗部提亮 | γ0.94，把暗场细节拉出来 | slide 档不做 |
+| 自动色阶 | `preserve_tone=True`，三通道同一条曲线 | 逐通道拉伸会把彩色场景拉偏色——踩过的坑 |
+| 降噪 | 噪声指标 >2.0 才做，中值 3×3 混合 55–60% | 干净图不动，免得糊细节 |
+| 饱和度 | photo / frame +6% | slide 不动，图表颜色不改 |
+| 锐化 | UnsharpMask：photo 90%/r1.2、frame 80%/r1.0、slide 60%/r0.8 | 不给文字边加白边 |
+
+**这不是 AI 生图**：没有扩散模型、没有超分、没有补细节、没有重绘、没有去人。像素只是被重新分配了对比度和锐度，画面内容没有多出任何东西。
+
+- 尺寸不变，成品写进 `media/polished/`，原图留在 `media/` 根目录；重复执行不叠加工序，`--overwrite` 才从原图重跑。
+- manifest 每条记 `polish{version, profile, actions[], generated:false, source}`，顶部记 `polished{version, at, count, method:"… no generative model"}`，另出 `polished/polish_report.json`。
+- 所以这些图**不要**标「AI 生成」：`origin` 不变，`check_media.py` 也不会把它当 AI 图。
+- 只能救曝光、噪点、轻微虚焦；没有像素的地方救不回来——重抽（`--pdf-dpi 300`）或重拍才是正解。
 
 ## 二、看图配位：由模型做，脚本不做
 
@@ -100,6 +148,7 @@ python scripts/build_content_pack.py -f pack.md -o 发布包-主题.docx \
 
 - 图片按位置插入，居中，图注在下方；竖图 9.5 cm、方图/4:3 12 cm、16:9 课件截图 14.5 cm，不跨页断裂（图注与图绑定）。
 - 构建日志会打 `images 9/9 · missing 0`；`9/9` 说明所有配图位都落到了真图。
+- **显示宽度有 180 dpi 上限**：`photo_width` / `photo_width_cm` 先按比例定宽，再用「原生像素 ÷ 180 dpi × 2.54」封顶（不低于 6 cm）。像素不够就收窄，日志打 `! N 张图按原生像素收窄了显示宽度` 并逐条列出 `宽 800px -> 显示 11.3 cm`。看到这行说明那张图本来就不够大——收窄保证不糊，但更好的做法是回去重抽或重拍。
 
 小红书另有分篇交付：**每条笔记一个文件夹，文字与图放在一起**，谁拿到哪篇就直接发哪篇。
 
@@ -140,6 +189,9 @@ python scripts/export_docx_images.py -d 成稿.docx -o 配图-原图 --min-dpi 2
 - [ ] 课件图没有整页截到校徽以外的内部信息（未公开数据、教师批注）
 - [ ] 同一张图没有在公众号和小红书重复当封面
 - [ ] 视频位写清了文件名，视频号发布时对应上传
+- [ ] 课件页是整页渲染（`pNNN-page.png`，200 dpi）而不是屏幕截图；manifest 里没有短边 <1000 px 的课件页
+- [ ] 美化过的图在 `media/polished/`，manifest 有 `polish.generated:false`；图注没有误写「AI 生成」
+- [ ] 构建日志没有「按原生像素收窄」以外的缺图警告
 - [ ] `check_media.py` 无 error；没有任何未标注的 AI 图，封面不是 AI 图
 - [ ] 没有 `MED-007` 低分辨率提示：短边 ≥720、宽 ≥1000，放大到版面宽度不糊
 - [ ] 已跑 `export_docx_images.py` 出 `配图-原图/`，发布用这些文件（拖进去），不是从 Word 复制图片

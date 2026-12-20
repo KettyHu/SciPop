@@ -59,6 +59,8 @@ Chinese output is the default because the target formats are Chinese-language. T
 | 结构 | 钩子开头 + 干货分点 + 互动结尾 | 五段式（见下） |
 | 配图 | 少文字素材、课堂实拍，不宜 15 张以上 | 实验成果多图，正文标「（图片）」 |
 | 图片素材 | **只收课堂实拍、课件/教材/文献截图、自绘示意**；AI 生成图默认不用，确需时图注写「AI 生成：模型名」+ manifest `ai_model`，不拿它当封面 | 同左 |
+| 图片清晰度 | 课件页**不截屏、不抽压缩图**：`extract_media.py` 按 **200 dpi 整页渲染**（印刷用 `--pdf-dpi 300`），照片短边 ≥1000 px；Word 显示宽度按「原生像素 ÷ 180 dpi」封顶，**只收窄、不放大** | 同左 |
+| 图片美化 | 只走 `polish_images.py` 的**像素级增强**（色阶/白平衡/降噪/锐化/饱和度），算「调整」不算「生成」；**禁止超分、补细节、重绘、去人**，manifest 记 `generated:false`，原图留在旁边 | 同左 |
 | emoji 与语气 | 正文 2–5 个语义 emoji；感叹号、波浪线（～）、语气词（哦/啊/啦）、颜文字各留 1–2 处；不连打「！！」、不每段都撒 | 正文 0–2 个 emoji；感叹号克制、不用颜文字、不用「～」 |
 | 原创声明 | 正文只写身份（不写姓名）+ 发布时勾原创 | 发布时勾原创，首次漏勾不可补 |
 | 摘要 | 不写 | **取消**：不再单独成段，分享卡片由平台截取正文首段 |
@@ -117,9 +119,12 @@ python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
 用户只丢课件和一堆照片/视频时，不要再让他自己找图：
 
 ```bash
-# 1. 抽：PDF/PPTX 逐页抽图 + 照片转正去重 + 视频抽帧
+# 1. 抽：PDF/PPTX 按 200 dpi 整页渲染 + 照片转正去重 + 视频抽帧
 python scripts/extract_media.py --course 课件.pdf --course 课件.pptx \
   --photos ./课堂照片 --video ./课堂视频 --out ./media
+
+# 1b. 美化：像素级增强（不改尺寸、不生成、原图保留），manifest 自动改指 polished/
+python scripts/polish_images.py -m media/media_manifest.json
 
 # 2. 看：Read media/p001-1.png、media/ph-01.jpg，按「理论示意/操作过程/成果/花絮」配位
 
@@ -255,7 +260,8 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 - `scripts/build_article_docx.py`：**单篇**公众号文章 → 单份 .docx（整篇正文 + 真图嵌入 + 图注「图 N｜…」+ 页码），适合「不要发布包、只要整篇文章」的交付。
 - `scripts/build_xhs_notes.py`：**小红书分篇交付**——合集 md 按「## 」切分，每条笔记出一个文件夹，内含该篇 .docx（正文 + 图片 + 图注 + 标签 + 声明）与 `配图/`（该篇全部配图，按出现顺序编号），支持 `--manifest`、`--require-media` 缺图即失败。
 - `scripts/upgrade_media.py`：把已抽好的旧清单按页/片号对回原始 `.pptx`，**id 不变**只换文件，用来补救「从压缩 PDF 抽图」造成的糊图；`--dry-run` 先看会换哪几张。
-- `scripts/extract_media.py`：课件抽图 / 照片转正去重 / 视频抽帧，产出 `media/` + `media_manifest.json` + 索引表。
+- `scripts/extract_media.py`：课件抽图 / 照片转正去重 / 视频抽帧，产出 `media/` + `media_manifest.json` + 索引表。PDF **默认 200 dpi 整页渲染**（`--pdf-pages auto|all|none`、`--pdf-dpi 300` 用于印刷）；同目录有同名 PDF 时 pptx 失败自动回退到渲染。
+- `scripts/polish_images.py`：**像素级美化 v1.0**（色阶 / 白平衡 / 暗部提亮 / 降噪 / 饱和度 / 锐化），`-m` 清单模式或 `-d` 目录模式，`--profile auto|photo|slide|frame|none`、`--dry-run`、`--overwrite`、`--revert`、`--selftest`（18 条断言）。**不生成、不超分、不裁切**，manifest 记 `generated:false` 与原图路径；彩色主导场景自动跳过白平衡。
 - `references/platform-specs.md`：四类平台的完整规范、发布节奏、分享与数据分析方法。
 - `references/prompts.md`：**规范原文提示词逐字版**（W-01 公众号 12 条、X-01 小红书标题一句、附件 1/2 实例原文、运行协议）。改动原文即失效。
 - `references/wechat.md`：公众号全流程（W-01 驱动，标题/字数/实验章/声明/发布限制/常见硬伤）。
@@ -274,6 +280,7 @@ python scripts/check_tone.py -p wechat -f 推文.md --json --strict
 
 ## 变更记录
 
+- **2026-12-20（SciPop 1.5.0 · 图糊在源头 + 像素级美化）**：成稿里的课件页发虚，查下来不是 Word 压的——docx 内嵌字节与 `media/` 完全一致，源图只有 `1600×900`（等于 80 dpi 渲染）。① `extract_media.py` 改为**整页渲染**：页面含 ≥20 字符文本或 ≥120 个矢量绘图时按 200 dpi 出 `pNNN-page.png`（16:9 页 `4000×2250`），页内有效 dpi <150 的内嵌图跳过并记 note；新增 `--pdf-pages auto|all|none`、`--pdf-dpi`；缺 `python-pptx` 或读取失败时**自动回退同目录同名 PDF**。② 新增 `scripts/polish_images.py`（v1.0，18 条断言）做**像素级美化**：EXIF 转正 → 灰世界白平衡（±12% 封顶，仅中性场景）→ 暗部提亮 → 自动色阶（`preserve_tone=True` 保色）→ 噪声超阈值才中值降噪 → 饱和度 +6% → UnsharpMask；slide 档只轻锐化。**不是生成**：不超分、不补细节、不重绘，manifest 写 `polish{generated:false}` 与 `polished{method:"… no generative model"}`，`--revert` 全部还原。③ 两个 Word 构建器加 **180 dpi 显示宽度封顶**（`photo_width` / `photo_width_cm`），像素不够就收窄并在日志列出「宽 800px → 显示 11.3 cm」。④ 文档：硬约束表加「图片清晰度」「图片美化」两行，`media-pipeline.md` 增设「抽图分辨率」「美化边界」两节，`checklist.md`、`content-pack.md` 同步；CLI 新增 `polish` 动词。踩坑记录：第一版对视频帧做逐通道 autocontrast + 灰世界，把化学发光的蓝光"校正"成整张偏红——彩色主导场景必须 `preserve_tone=True` 且跳过白平衡。
 - **2026-12-11（SciPop 1.4.1 · 空行落到 Word）**：三个 Word 生成器补上段距——图片前 14 pt、图注后 18 pt、章节标题 20/10 pt（`####` 12/10 pt），发布包打开就能看到图注与正文之间的那道空行，不再只是 Markdown 里空着。
 
 - **2026-12-11（SciPop 1.4.0 · 排版、篇幅、开场）**：四条硬规则。① **图注独占一行**——`TXT-025`（图注写进正文句子或一行塞多条，error）、`TXT-026`（图注前后缺空行，warn）；② **章节标题前后各空一行**——`W-FMT-002` 扩为前后都查，小红书新增 `X-FMT-001`；③ **公众号正文 ≥2000 字**——`W-BODY-001` 升 error，统计先剔除图注、声明与标签；④ **开场方式轮换**——设问 / 提问 / 开门见山 / 现场细节四选一，一批笔记由 `COL-004` 查重。`check_post.py` v2.3、79 条（TXT 26／W 24／X 21／V 4／COL 4）、9 用例 39 断言；`pack-template.md` 的样例改成新标准；`wechat.md` 注明 W-01 的 1000–2000 字为旧口径，以 2000 下限为准。
