@@ -123,7 +123,7 @@ LIMITS = {
     },
     "xiaohongshu": {
         "title_max": 20, "title_min": 4,
-        "body_min": 200, "body_best_max": 800, "body_hard_max": 1000,
+        "body_min": 150, "body_best_max": 950, "body_hard_max": 1000,
         "img_soft_max": 15, "emoji_max": 12,
     },
     "video": {
@@ -206,8 +206,8 @@ _r("W-AUTH-001", "wechat", "warn", "缺作者身份", "未写明作者身份（�
 
 _r("X-TITLE-001", "xiaohongshu", "error", "小红书标题超长", "规范上限 20 字", "删修饰词，保留主体+钩子")
 _r("X-TITLE-002", "xiaohongshu", "warn", "小红书标题缺钩子", "没有疑问/数字/悬念/反差，点击率低", "换成好奇向或悬念向结构")
-_r("X-BODY-001", "xiaohongshu", "warn", "小红书正文偏短", "少于 200 字", "补一个具体细节或场景")
-_r("X-BODY-002", "xiaohongshu", "warn", "小红书正文偏长", "超过 800 字，建议拆帖", "按原理/操作/玩法拆成独立帖")
+_r("X-BODY-001", "xiaohongshu", "info", "小红书正文偏短", "少于 150 字，可能一个点都没讲透", "补一个具体细节或场景")
+_r("X-BODY-002", "xiaohongshu", "info", "小红书正文贴近上限", "超过 950 字，离截断不远", "收一下尾，或把这个点单独拆一篇")
 _r("X-BODY-003", "xiaohongshu", "error", "小红书正文超上限", "超过 1000 字会被截断", "必须拆帖或删减")
 _r("X-HOOK-001", "xiaohongshu", "warn", "开头钩子过长", "首行超过 80 字", "首行压到 40 字内")
 _r("X-HOOK-002", "xiaohongshu", "info", "开头缺钩子特征", "首行没有疑问/反差/数字/第二人称", "加一句反常识或提问")

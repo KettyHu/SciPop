@@ -4,6 +4,14 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-21
+
+### Changed · 调整
+
+- **Xiaohongshu length is no longer a fixed 200–800 window.** A topic splits into 3–5 posts (fewer when there is less to say, without padding out the count); before drafting, ask the author how much there is to say, then write close to the platform ceiling of 1000 characters. `X-BODY-001` drops to info with a 150-character floor, `X-BODY-002` becomes an info notice at 950 ("close to the ceiling"), and `X-BODY-003` stays an error at 1000. Rule count unchanged at 78.
+  **小红书篇幅不再写死。** 一个选题拆 3–5 篇（素材少就少发，不硬凑数）；动笔前先问作者这篇能讲多少，再贴近平台 1000 字上限写。`X-BODY-001` 降为 info（下限 150 字）、`X-BODY-002` 改为 950 字的「贴近上限」提示（info），`X-BODY-003` 仍是 1000 字 error。规则总数不变，78 条。
+
+
 ## [2.0.0] — 2026-12-21
 
 ### Removed · 移除

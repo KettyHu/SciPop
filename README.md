@@ -36,7 +36,7 @@
 
 ### 方法一：装进 AI 助手（不用碰命令行）
 
-1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v2.0.0.zip`
+1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v2.1.0.zip`
 2. 解压，得到一个 `scipop` 文件夹（里面第一个文件是 `SKILL.md`）
 3. 把这个文件夹放进助手存放技能的目录，然后重启助手
 
@@ -255,7 +255,7 @@ Need only one piece? `article` builds the WeChat article alone; `notes` builds t
 
 #### Option 1: install it as an AI skill
 
-1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v2.0.0.zip`.
+1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v2.1.0.zip`.
 2. Unzip it. You get one folder, `scipop`, with `SKILL.md` inside.
 3. Put that folder into your assistant's skills directory and restart the assistant.
 
