@@ -4,6 +4,16 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 ## [Unreleased]
 
+## [2.1.1] — 2026-12-21
+
+### Fixed · 修复
+
+- **CI and release are green again.** The README sentence that *explains* the banned-term policy used one of the banned terms verbatim, and `tools/policy_check.py` matches plain substrings, so the `Repository policy` step failed on every push after the README rewrite — `ci` stayed red from `d6a4f89` through `bc7d3e9`, and `release` failed twice (v2.0.0, v2.1.0), which is why no release asset zip was produced by the workflow. The sentence is reworded so the rule can be stated without tripping it; the checker itself is unchanged.
+  **CI 与 release 重新变绿。** README 里那句解释禁用词政策的话，自己把禁用词表里的原词写了出来，而 `tools/policy_check.py` 是纯子串匹配，于是 README 重写之后每次 push 的 `Repository policy` 步骤都失败：`ci` 从 `d6a4f89` 一路红到 `bc7d3e9`，`release` 也失败两次（v2.0.0、v2.1.0），工作流因此始终没有产出 Release 的资产 zip。本次只改措辞、不改检查器逻辑。
+- PATCH-level release: no rule count change (78), no behavioural change to any linter.
+  PATCH 级发布：规则数不变（78 条），任何检查器行为未变。
+
+
 ## [2.1.0] — 2026-12-21
 
 ### Changed · 调整

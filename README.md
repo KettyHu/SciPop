@@ -36,7 +36,7 @@
 
 ### 方法一：装进 AI 助手（不用碰命令行）
 
-1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v2.1.0.zip`
+1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v2.1.1.zip`
 2. 解压，得到一个 `scipop` 文件夹（里面第一个文件是 `SKILL.md`）
 3. 把这个文件夹放进助手存放技能的目录，然后重启助手
 
@@ -169,7 +169,7 @@ python cli/scipop.py exportimg -d pack.docx -o 配图
 - 不会替你写实验总结。模板里的「实验总结」栏是空的，由上过这节课的人自己写。
 - 不会生成图片。它会写每个图位该拍什么，优先用真实照片、课件截图和视频帧。AI 生成图只能算例外，并且要在图注和素材清单里写明是哪个模型生成的。
 - 不会帮你发布。它不登录平台、不保存账号信息、不读取平台数据，发布由你自己操作。
-- 不会给流量建议。不写怎么涨粉、怎么上热门，`tools/policy_check.py` 会拦下这类措辞。
+- 不会给流量建议。拉粉、催更冲榜这类措辞不写，`tools/policy_check.py` 会拦下。
 
 ## 仓库结构
 
@@ -255,7 +255,7 @@ Need only one piece? `article` builds the WeChat article alone; `notes` builds t
 
 #### Option 1: install it as an AI skill
 
-1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v2.1.0.zip`.
+1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v2.1.1.zip`.
 2. Unzip it. You get one folder, `scipop`, with `SKILL.md` inside.
 3. Put that folder into your assistant's skills directory and restart the assistant.
 

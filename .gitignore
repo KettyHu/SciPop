@@ -5,6 +5,7 @@ dist/
 media/
 output/
 lint.txt
+RELEASE_NOTES.md
 
 # Python / OS caches
 __pycache__/

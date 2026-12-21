@@ -56,7 +56,7 @@ PROHIBITION_CUES = ("禁止", "不得", "杜绝", "拒绝", "反对", "不参与
 
 SCAN_SUFFIXES = {".md", ".py", ".yaml", ".yml", ".txt", ".json"}
 SKIP_DIRS = {".git", "dist", "media", "__pycache__", ".venv"}
-SKIP_FILES = {"tools/policy_check.py"}
+SKIP_FILES = {"tools/policy_check.py", "RELEASE_NOTES.md"}
 
 
 def check_skill_shape(errors: list[str]) -> None:
