@@ -4,6 +4,14 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 ## [Unreleased]
 
+## [2.1.2] — 2026-12-21
+
+### Fixed · 修复
+
+- **The EBC landing page quoted the retired 79-rule gate.** `site/ebc/index.html` still said "79 条合规" after rule `X-CTA-001` was retired in 2.0.0; it now reads 78, matching `check_post.py` and `site/index.html`. `check_sync.py` reports all stages clean. Docs only — no rule, script or behaviour changed.
+  **EBC 落地页还在用已退役的 79 条。** 2.0.0 退役 `X-CTA-001` 后，`site/ebc/index.html` 仍写「79 条合规」，现改为 78 条，与 `check_post.py`、`site/index.html` 对齐；`check_sync.py` 全部通过。纯文档修正，规则、脚本与行为均未变。
+
+
 ## [2.1.1] — 2026-12-21
 
 ### Fixed · 修复
