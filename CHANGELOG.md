@@ -4,6 +4,16 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-21
+
+### Removed · 移除
+
+- **Title "why this one" reasons and comment prompting are gone from Xiaohongshu packages.** The eight-style title table now ends the moment the eighth title lands: no 「我最推荐：…」, no three-to-four reasons (timing / suspense / scene / search term), no "safer alternative" appendage. Post bodies end on a plain sentence instead of a low-cost call to action, so nothing reads 「评论区说说」「你猜」. Rule `X-CTA-001` (「缺互动引导」) is retired — a body is no longer penalised for ending quietly — which takes the compliance gate from 79 rules to 78 (TXT 26 / W 24 / X 20 / V 4 / COL 4).
+  **标题推荐理由和评论区互动提示不再出现。** 八风格标题表给完就收：不写「我最推荐：…」，不写三四条理由（时间节点／悬念／场景感／搜索词），也不加「更稳的备选」。笔记正文正常收尾，不写低成本互动，不出现「评论区说说」「你猜」。规则 `X-CTA-001`（缺互动引导）退役，合规门禁由 79 条降为 78 条（TXT 26 / W 24 / X 20 / V 4 / COL 4）。
+- Removed the `推荐理由` block from `assets/pack-template.md` and the phrase from every package checklist, so the DOCX a member receives has nowhere to put it either.
+  同步删掉 `assets/pack-template.md` 的「推荐理由」区块与各清单里的对应措辞，交付的 DOCX 里也没有可填的位置。
+
+
 - （无） · none
 
 ## [1.5.0] — 2026-12-20

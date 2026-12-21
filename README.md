@@ -36,7 +36,7 @@
 
 ### 方法一：装进 AI 助手（不用碰命令行）
 
-1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v1.4.1.zip`
+1. 打开 [Releases](https://github.com/KettyHu/SciPop/releases)，下载最新的 `scipop-skill-v2.0.0.zip`
 2. 解压，得到一个 `scipop` 文件夹（里面第一个文件是 `SKILL.md`）
 3. 把这个文件夹放进助手存放技能的目录，然后重启助手
 
@@ -71,7 +71,7 @@ python cli/scipop.py selftest   # 跑脚本自测，最后一行应为 all green
 |---|---|
 | `python cli/scipop.py media` | 从课件、照片、录像里抽图（PDF 默认 200 dpi 整页渲染），输出到 `media/` 并生成 `media_manifest.json` |
 | `python cli/scipop.py polish` | 像素级美化：色阶 / 白平衡 / 降噪 / 锐化，只调像素不生成，原图保留 |
-| `python cli/scipop.py lint` | 合规检查，79 条规则 |
+| `python cli/scipop.py lint` | 合规检查，78 条规则 |
 | `python cli/scipop.py tone` | 语气检查，24 条规则，只提示不改写 |
 | `python cli/scipop.py imagecheck` | 图片出处和分辨率检查，7 条规则 |
 | `python cli/scipop.py refs` | 核对正文里的文献引用 |
@@ -133,7 +133,7 @@ python cli/scipop.py exportimg -d pack.docx -o 配图
 
 | 检查 | 脚本 | 规则数 | 查什么 |
 |---|---|---|---|
-| 合规 | `check_post.py` | 79 | 标题和正文字数、原创声明、作者署名、配图密度、化学式下标、单位写法、标点、排期冲突、标签重复、段落过长等 |
+| 合规 | `check_post.py` | 78 | 标题和正文字数、原创声明、作者署名、配图密度、化学式下标、单位写法、标点、排期冲突、标签重复、段落过长等 |
 | 语气 | `check_tone.py` | 24 | 套话开头、「赋能」这类空泛大词、强行升华、装饰性比喻、段落一样长、没有事实细节等。只提示，不改原文 |
 | 图片出处 | `check_media.py` | 7 | 每张图有没有来源记录；AI 生成的图有没有在图注写模型名；分辨率够不够 |
 | 文献 | `check_references.py` | — | 正文的 `[R#]` 能不能对上文献表；表里有没有还没处理完的 `unverified` / `conflict` 条目 |
@@ -255,7 +255,7 @@ Need only one piece? `article` builds the WeChat article alone; `notes` builds t
 
 #### Option 1: install it as an AI skill
 
-1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v1.4.1.zip`.
+1. Open [Releases](https://github.com/KettyHu/SciPop/releases) and download the latest `scipop-skill-v2.0.0.zip`.
 2. Unzip it. You get one folder, `scipop`, with `SKILL.md` inside.
 3. Put that folder into your assistant's skills directory and restart the assistant.
 
@@ -290,7 +290,7 @@ Commands:
 |---|---|
 | `python cli/scipop.py media` | Extract figures from slides, photos and video into `media/` (PDF pages render at 200 dpi), and write `media_manifest.json` |
 | `python cli/scipop.py polish` | Pixel-only clean-up: levels, white balance, denoise, sharpen. Nothing is generated, originals are kept |
-| `python cli/scipop.py lint` | Compliance check, 79 rules |
+| `python cli/scipop.py lint` | Compliance check, 78 rules |
 | `python cli/scipop.py tone` | Tone check, 24 rules, reports only, never rewrites |
 | `python cli/scipop.py imagecheck` | Image origin and resolution check, 7 rules |
 | `python cli/scipop.py refs` | Check in-text references against the reference list |
@@ -352,7 +352,7 @@ The complete list is in `skill/scipop/references/`, or run `python cli/scipop.py
 
 | Check | Script | Rules | What it looks at |
 |---|---|---|---|
-| Compliance | `check_post.py` | 79 | Title and body length limits, originality statement, byline, image-slot density, chemistry subscripts, unit style, punctuation, schedule clashes, duplicate tags, overlong paragraphs |
+| Compliance | `check_post.py` | 78 | Title and body length limits, originality statement, byline, image-slot density, chemistry subscripts, unit style, punctuation, schedule clashes, duplicate tags, overlong paragraphs |
 | Tone | `check_tone.py` | 24 | Stock openers, vague filler words, forced uplift, decorative metaphors, paragraphs that all run the same length, drafts with no concrete detail. Reports only; never edits your text |
 | Image origin | `check_media.py` | 7 | Whether each image has an origin record, whether AI-made images name their model in the caption, whether resolution is high enough |
 | References | `check_references.py` | — | Whether every `[R#]` matches a row in the reference list, and whether any `unverified` or `conflict` row is still unresolved |

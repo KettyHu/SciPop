@@ -15,7 +15,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.3
 4. 人类报告与 --json（稳定 schema）双输出，其他 AI 可直接解析 issues[].code。
 5. --fix 只做机械替换（改错也一定是对的），不碰语义。
 
-规则总览（79 条，五组）
+规则总览（78 条，五组）
 -----------------------
   TXT-001…024  通用：空稿/长段/重复句/emoji/感叹号/图片括号/单位/学名/绝对化/
                煽情/医疗功效/商业诱导/外链/声明/强结论/不文明/化学式下标/
@@ -24,7 +24,7 @@ SciPop 社媒发布前自检 / 本课程 social-media pre-publish linter  v2.3
                总结留空、结语、配图数、作者身份（不写姓名）、发布配套、
                转载来源、章节配图、标题关键词、章节编号与空行
   X-*          小红书：标题长度与钩子、正文区间、开头钩子、标签 3–6、
-               配图 ≤15、互动引导、段落、外链、封面、配图素材、排期同日、
+               配图 ≤15、段落、外链、封面、配图素材、排期同日、
                发布时段、作者身份、标签重复
   V-*          视频号/抖音：标题、拍摄归属声明、标签数、封面处理
   COL-001…003  多篇合集：标题重复、首行雷同、篇数
@@ -214,7 +214,6 @@ _r("X-HOOK-002", "xiaohongshu", "info", "开头缺钩子特征", "首行没有�
 _r("X-TAG-001", "xiaohongshu", "warn", "标签过少", "少于 3 个", "补到 3–6 个")
 _r("X-TAG-002", "xiaohongshu", "warn", "标签过多", "多于 6 个，显得堆砌", "删到 6 个内")
 _r("X-IMG-001", "xiaohongshu", "warn", "配图位偏多", "达到或超过 15 处（规范：不宜 15+）", "合并冗余图，保留封面+成果+过程")
-_r("X-CTA-001", "xiaohongshu", "warn", "缺互动引导", "结尾 60 字内没有互动词", "加一句低成本互动")
 _r("X-PARA-001", "xiaohongshu", "info", "段落过少", "段落少于 3 段，缺乏呼吸感", "一句一行，拆成 4–8 段")
 _r("X-FMT-001", "xiaohongshu", "warn", "小标题前后缺空行", "笔记里的小标题上下紧贴正文，读起来糊成一片", "每个小标题前后各留一个空行")
 _r("X-LINK-001", "xiaohongshu", "warn", "小红书含外链", "正文外链不符合平台发布规范", "链接移到主页或评论区")
@@ -376,7 +375,6 @@ MEDICAL_WORDS = ["治愈", "根治", "药到病除", "包治", "抗癌", "降血
 ADS_WORDS = ["加微信", "免费领取", "私信我", "扫码进群", "点击领取", "限时抢", "带货"]
 TITLE_HOOK_WORDS = ["｜", "？", "?", "！", "!", "…", "竟然", "居然", "为什么", "怎么", "谁",
                     "多少", "别", "不要", "真相", "翻车", "失败", "傻了", "没想到", "体验"]
-CTA_WORDS = ["评论", "收藏", "点赞", "说说", "猜", "交作业", "留言", "投票", "关注", "转发"]
 GENUS_WHITELIST = [
     "Escherichia", "Bacillus", "Staphylococcus", "Streptococcus", "Saccharomyces",
     "Arabidopsis", "Drosophila", "Homo", "Vibrio", "Pseudomonas", "Lactobacillus",
@@ -582,7 +580,7 @@ DECL_LINE_RE = re.compile(
 
 
 def strip_declarations(plain: str) -> str:
-    """去掉文末声明块与纯标签行，用于判断正文真正的结尾（互动引导是否在正文里）。"""
+    """去掉文末声明块与纯标签行，用于判断正文真正的结尾。"""
     keep = []
     for line in plain.split("\n"):
         s = line.strip()
@@ -609,7 +607,7 @@ def strip_media_notes(plain: str) -> str:
 
 
 def content_tail(plain: str, n: int) -> str:
-    """正文真正的结尾（去掉声明块与标签行），用于判断互动引导与结语。"""
+    """正文真正的结尾（去掉声明块与标签行）。"""
     return strip_declarations(plain)[-n:]
 
 
@@ -963,10 +961,6 @@ def check_xhs(report: Report, title: str, body: str, plain: str,
     imgs = len(IMAGE_BRACKET_FULL.findall(body)) + len(IMAGE_BRACKET_HALF.findall(body))
     if imgs >= lim["img_soft_max"]:
         add(report, "X-IMG-001", f"{imgs} 处")
-
-    tail = content_tail(body, 60)
-    if not find_any(tail, CTA_WORDS):
-        add(report, "X-CTA-001", tail[-30:])
 
     if len(paragraphs_of(body)) < 3:
         add(report, "X-PARA-001")
