@@ -36,7 +36,7 @@ SciPop 不登录任何平台、不保存任何账号凭据、不调用任何平�
 
 By design and by enforced policy, this repository contains no guidance on how content is ranked, recommended, distributed or promoted; no engagement tactics; no account-growth methods; no discussion of platform review behaviour. `tools/policy_check.py` fails the build if such wording enters the shipped files.
 
-The project keeps only editorial rules that a teacher can defend on their own: length limits, declaration blocks, author identity, figure placement, tag hygiene, schedule sanity, and a de-template tone check. Those rules are the maintainer's own editorial standard, not a restatement of any platform's policy.
+The project keeps only editorial rules that a teacher can defend on their own: length limits, declaration blocks, author identity, figure placement, tag hygiene, schedule sanity, and an image-provenance check. Those rules are the maintainer's own editorial standard, not a restatement of any platform's policy.
 
 本仓库不包含任何关于排序、推荐、分发、推广的内容，也没有互动技巧、账号增长方法或对平台审核行为的讨论；一旦这类措辞进入产物，`tools/policy_check.py` 会让构建失败。项目中保留的只有教师自己能站得住的编辑规则：篇幅、声明、作者身份、图片位、标签规范、排期合理性与去模板化检查。这些规则是维护者自己的编辑标准，不是对任何平台政策的转述。
 

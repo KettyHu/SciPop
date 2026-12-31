@@ -1,6 +1,6 @@
 interface:
   display_name: "本课程社媒创作"
-  short_description: "课件一键出公众号+小红书Word发布包，含去AI味自检"
+  short_description: "课件一键出公众号+小红书Word发布包，含合规自检"
   default_prompt: "使用 $scipop 按课件出一份公众号+小红书的Word发布包"
 
 policy:

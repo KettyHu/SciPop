@@ -1,11 +1,11 @@
-<!-- rebuilt 2026-12-11: publish v1.3.9, site copy now gated by check_sync.py --stage public -->
+<!-- rebuilt 2026-12-31: publish v3.0.0 (de-AI-tone gate removed), site copy gated by check_sync.py --stage public -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SciPop · 课件转公众号 / 课件转小红书｜科学课堂内容引擎</title>
-<meta name="description" content="SciPop 是高中生 KettyHu（广州外校 AP&AL EBC 生化社社长）做的开源工具：把一节科学课的课件、实验照片、课堂录像和教研纪要，整理成公众号长文、2–4 篇小红书笔记和一份带图注的 Word。生物、化学、物理、地理、天文、工程都能用。">
+<meta name="description" content="SciPop 是高中生 KettyHu（广州外校 AP&AL EBC 生化社社长）做的开源工具：把一节科学课的课件、实验照片、课堂录像和教研纪要，整理成公众号长文、3–5 篇小红书笔记和一份带图注的 Word。生物、化学、物理、地理、天文、工程都能用。">
 <meta name="keywords" content="课件转公众号,课件转小红书,科学课公众号,课堂照片配图,教研记录转推文,科学课堂内容引擎,Science classroom content, courseware to WeChat, courseware to Xiaohongshu, SciPop">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Ketty Hu">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SciPop">
 <meta property="og:title" content="SciPop · 一节课上完，稿子也该有了">
-<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），78 条合规、24 条语气、7 条图片素材检查。">
+<meta property="og:description" content="高中生的开源项目。课件、照片、录像、会议纪要 → 公众号长文 + 小红书笔记（每条一份 Word 与一个配图文件夹），78 条合规、7 条图片素材检查。">
 <meta property="og:url" content="https://kettyhu.github.io/SciPop/">
 <meta property="og:image" content="https://kettyhu.github.io/SciPop/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
@@ -51,11 +51,11 @@
       "operatingSystem": "Windows, macOS, Linux",
       "url": "https://github.com/KettyHu/SciPop",
       "downloadUrl": "https://github.com/KettyHu/SciPop/releases/latest",
-      "softwareVersion": "2.1.2",
+      "softwareVersion": "3.0.0",
       "license": "https://github.com/KettyHu/SciPop/blob/main/LICENSE",
       "inLanguage": ["zh-CN", "en"],
       "author": {"@type": "Person", "name": "KettyHu", "affiliation": {"@type": "Organization", "name": "广州外国语学校 AP&AL"}},
-      "description": "A pipeline that turns courseware, lab photos, class video and teaching-research notes into a WeChat article and 2–4 Xiaohongshu notes — each note its own Word file plus a folder with every image it uses — with a 75-rule compliance gate and a 21-rule tone gate.",
+      "description": "A pipeline that turns courseware, lab photos, class video and teaching-research notes into a WeChat article and 3–5 Xiaohongshu notes — each note its own Word file plus a folder with every image it uses — with a 78-rule compliance gate and a 7-rule image-provenance gate.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
     },
     {
@@ -101,7 +101,7 @@
     <div class="hero-copy">
       <p class="eyebrow">OPEN SOURCE · 高中生的项目 · 2026</p>
       <h1>一节课上完，<br>稿子也该有了。</h1>
-      <p class="lede">SciPop 拿一节科学课的课件、实验照片、课堂录像和教研纪要，做出公众号长文、二到四篇小红书笔记、图片提示词和排期，再加一份带图注的 Word。生物到工程，走同一套流程。</p>
+      <p class="lede">SciPop 拿一节科学课的课件、实验照片、课堂录像和教研纪要，做出公众号长文、三到五篇小红书笔记、图片提示词和排期，再加一份带图注的 Word。生物到工程，走同一套流程。</p>
       <p class="byline">KettyHu · 广州外校 AP&amp;AL EBC 生化社社长</p>
       <div class="cta-row">
         <a class="btn btn-solid" href="https://github.com/KettyHu/SciPop/releases/latest">下载技能包</a>
@@ -110,7 +110,7 @@
       <div class="subjects" aria-label="适用学科">
         <span>生物</span><span>化学</span><span>物理</span><span>地理</span><span>天文</span><span>工程</span>
       </div>
-      <p class="hero-note">技能包解压是一个 <code>scipop/</code> 文件夹；命令行版只用 Python 标准库就能跑两条检查。</p>
+      <p class="hero-note">技能包解压是一个 <code>scipop/</code> 文件夹；命令行版只用 Python 标准库就能跑完检查。</p>
     </div>
 
     <div class="hero-panel" aria-label="命令行示例">
@@ -120,8 +120,6 @@
 <span class="ok">media/ p001-1.png … ph-08.jpg … 41 files</span>
 <span class="p">$</span> python cli/scipop.py lint -p wechat -f article.md
 <span class="warn">结论 WARN（error 0 / warn 2 / info 1）</span>
-<span class="p">$</span> python cli/scipop.py tone -p wechat -f article.md
-<span class="warn">人感分 96 / 100 · 模板句 0.4 每百字</span>
 <span class="p">$</span> python cli/scipop.py pack -f pack.md -o pack-w12.docx \
     --manifest media/media_manifest.json --require-media
 <span class="ok">images 9/9 · missing 0 · pack-w12.docx</span></pre>
@@ -139,13 +137,13 @@
     <div class="two-col">
       <div>
         <p>社团每周要发一篇公众号、两三条小红书。以前最耗时间的是配图：四十页课件、六十张手机照片，得一张张翻，想第 17 张该放在哪个小标题下面。文章写完还要数字数、补声明、把 <code>H2O</code> 改成下标，一版拖到第二周。</p>
-        <p>我把这些活拆成脚本。抽图归抽图，写图位有固定写法，合规和语气各有一个检查器，Word 交给构建器拼。每一步都给退出码，这周跑和下周跑结论一样。</p>
+        <p>我把这些活拆成脚本。抽图归抽图，写图位有固定写法，合规、图片、文献各有一个检查器，Word 交给构建器拼。每一步都给退出码，这周跑和下周跑结论一样。</p>
         <p>留下的那部分还是人写。哪里讲快了、哪个组没做出来、下次要不要换浓度，脚本不知道。模板里实验总结那栏一直是空的。</p>
       </div>
       <ul class="plain-list">
         <li><b>抽图</b><span>PDF/PPTX 每页出图，照片旋正去重复，视频抽帧。</span></li>
         <li><b>配位</b><span>写 <code>（图片：图注｜@p001-1）</code>，出稿时换成文件并编号。</span></li>
-        <li><b>检查</b><span>78 条合规、24 条语气、7 条图片素材，各自返回退出码。</span></li>
+        <li><b>检查</b><span>78 条合规、7 条图片素材、一份文献门禁，各自返回退出码。</span></li>
         <li><b>出包</b><span>Word 加一份 manifest，记着每张图从哪来。</span></li>
       </ul>
     </div>
@@ -156,7 +154,7 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="num">02</p>
-      <h2>一次运行，五个动作</h2>
+      <h2>一次运行，四个动作</h2>
       <p class="sub">每一步都能单独跑，出错就停在那一步。</p>
     </div>
     <ol class="steps">
@@ -177,11 +175,6 @@
       </li>
       <li>
         <p class="step-no">04</p>
-        <h3>过语气</h3>
-        <p>24 条规则，只标问题位置，不改写。口语化在生成时写进去，成稿只删套话、伪诗意句和无信息段；人感分只作参考。改写最容易把声明和图片位删掉，所以从不交给模型重写。</p>
-      </li>
-      <li>
-        <p class="step-no">05</p>
         <h3>出 Word</h3>
         <p>带 manifest 构建。<code>@id</code> 找不到文件就失败，不出带洞的包。图注自动编号 <code>图 1｜…</code>。</p>
       </li>
@@ -193,8 +186,8 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="num">03</p>
-      <h2>两条检查，各管一件事</h2>
-      <p class="sub">一条决定能不能发，一条决定读起来像不像人写的。</p>
+      <h2>两道检查，各管一件事</h2>
+      <p class="sub">一条决定能不能发，一条管图片从哪来。</p>
     </div>
     <div class="gate-grid">
       <article class="gate">
@@ -205,14 +198,14 @@
 <span class="ok">结论 PASS（error 0 / warn 2 / info 1）</span></pre>
       </article>
       <article class="gate">
-        <header><span class="tag">GATE 2</span><h3>语气</h3><p class="en">check_tone.py · 24 rules</p></header>
-        <p>抓套话开场、抽象大词、假深刻、强行升华、段落一样长、通篇没有一个具体事实。只诊断，改不改你定。老师真会用的设问句不算模板。</p>
-<pre class="term small"><span class="dim">语气 · wechat · article.md</span>
-人感分 96 / 100 · 模板句 0.4 / 100 字
-<span class="warn">结论 WARN（T-015 全篇无第一人称）</span></pre>
+        <header><span class="tag">GATE 2</span><h3>图片素材</h3><p class="en">check_media.py · 7 rules</p></header>
+        <p>每张图都要说清从哪来：课件、实拍、视频帧、截图还是自绘。AI 图没写模型名、图注没标「AI 生成」算 error；短边不足 720 或宽不足 1000 会提示会糊。只读 manifest，不碰图片。</p>
+<pre class="term small"><span class="dim">素材 · media_manifest.json</span>
+素材来源 PASS（无 AI 图，也无来源缺失）
+<span class="ok">PASS · error 0 · warn 1</span></pre>
       </article>
     </div>
-    <p class="gate-note">两条都只管格式和语气。观点站不站得住，得看写的人。</p>
+    <p class="gate-note">两道都只管格式和图片来源。观点站不站得住，得看写的人。</p>
   </div>
 </section>
 
@@ -268,7 +261,7 @@
           <tr><td>一句话生成</td><td>RedInk ≈5.7k★<br>Video_note_generator ≈1.8k★</td><td>快，画面好看</td><td>科学事实对不对、声明有没有、半年后图从哪来</td></tr>
           <tr><td>文档转换</td><td>ppt-master ≈80k★</td><td>版式还原</td><td>它产出幻灯片，不是能发的文字</td></tr>
           <tr><td>技能合集</td><td>agency-agents 等</td><td>范围广</td><td>没有一条垂直方向被从头做到尾</td></tr>
-          <tr class="self"><td>SciPop</td><td>本仓库</td><td>一节课为单位、双检查、可归档</td><td>图像生成和发布，仍然要你自己来</td></tr>
+          <tr class="self"><td>SciPop</td><td>本仓库</td><td>一节课为单位、三道检查、可归档</td><td>图像生成和发布，仍然要你自己来</td></tr>
         </tbody>
       </table>
     </div>
@@ -281,12 +274,12 @@
     <div class="sec-head">
       <p class="num">06</p>
       <h2>装起来，两条路</h2>
-      <p class="sub">两条检查不装第三方包也能跑。</p>
+      <p class="sub">检查脚本不装第三方包也能跑。</p>
     </div>
     <div class="install-grid">
       <div class="install">
         <h3>A · 当 AI 技能用</h3>
-        <p>到 Releases 下载 <code>scipop-skill-v2.1.2.zip</code>（tag <code>v2.1.2</code>），解压得到一个 <code>scipop/</code> 目录，整个放进技能目录。之后直接说人话。</p>
+        <p>到 Releases 下载 <code>scipop-skill-v3.0.0.zip</code>（tag <code>v3.0.0</code>），解压得到一个 <code>scipop/</code> 目录，整个放进技能目录。之后直接说人话。</p>
         <p class="quote">「这是这节课的课件和照片，出一份公众号加小红书的发布包。」</p>
         <a class="btn btn-solid small" href="https://github.com/KettyHu/SciPop/releases/latest">去下载</a>
       </div>
@@ -315,7 +308,7 @@ python cli/scipop.py selftest</code>
     <div class="maker-grid">
       <div class="maker-text">
         <p>我是 KettyHu，广州外国语学校 AP&amp;AL 的 EBC 生化社社长，喜欢生物。GitHub 账号是 <a href="https://github.com/KettyHu" rel="noopener">KettyHu</a>，这个项目也放在那里。</p>
-        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 78 条加 24 条。</p>
+        <p>规则不是坐在这里想出来的。社团每周发公众号和笔记，字数红线、声明、八种标题、抽图配位这些活每周都要跑一遍，才慢慢固定成现在这 78 条合规加 7 条素材检查。</p>
         <p>代码和文档有 AI 帮忙写。哪部分由 AI 起草、哪些数字是人工核过，README 和页脚都写清楚了。</p>
         <p>写过一篇长文，把上面的流程拆开讲：<a href="./guide/">科学课怎么写进公众号和小红书</a>。</p>
       </div>

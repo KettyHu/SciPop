@@ -4,6 +4,18 @@ Every version ships with a release asset (`scipop-skill-v<version>.zip`). Entrie
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-31
+
+### Removed · 移除
+
+- **The de-AI-tone module is gone.** `references/human-signal.md` and `scripts/check_tone.py` (24 rules, `T-001`…`T-024`, and the advisory human score) are deleted, together with the `tone` verb in `cli/scipop.py`; `selftest` and `demo` no longer run it. In `SKILL.md` the 「去 AI 味」 chapter, its hard-constraint row, generation step 6 and every `check_tone.py` / `human-signal.md` reference are removed (later steps renumbered); the checklists, `content-pack.md`, `prompts.md`, `wechat.md`, `xiaohongshu.md`, `science-track.md`, `literature-track.md`, `pack-template.md`, both `agents/*.yaml` and `check_references.py` drop their tone items too. What remains are three machine gates: compliance `check_post.py` (78 rules), image provenance `check_media.py` (7 rules) and references `check_references.py`.
+  **删掉「去 AI 味」整块。** 删除 `references/human-signal.md` 与 `scripts/check_tone.py`（24 条规则 `T-001`…`T-024` 与参考用的人感分），`cli/scipop.py` 去掉 `tone` 动词，`selftest` 与 `demo` 不再跑它；`SKILL.md` 移除「去 AI 味」章节、硬约束那一行、生成流程第 6 步以及所有 `check_tone.py` / `human-signal.md` 引用（后续步骤重新编号），检查表、`content-pack.md`、`prompts.md`、`wechat.md`、`xiaohongshu.md`、`science-track.md`、`literature-track.md`、`pack-template.md`、两个 `agents/*.yaml` 与 `check_references.py` 的语气条目一并删除。留下三道机器门禁：合规 `check_post.py`（78 条）、图片出处 `check_media.py`（7 条）、文献 `check_references.py`。
+- **Public copy follows the gate set.** `README.md` (both languages), `site/index.html`, `site/ebc/index.html`, `site/guide/index.html`, `docs/pipeline.md`, `docs/quickstart.md`, `docs/comparison.md`, `docs/versioning.md`, `DISCLAIMER.md` and `examples/demo-lesson/` now describe three checks instead of four: the tone gate cards, steps and command examples are gone, the gate counts read 78 compliance and 7 image-provenance rules, `docs/pipeline.md` is renumbered to nine stages, and `tools/policy_check.py` / `tools/package_skill.py` no longer require the deleted files. While touching these lines, the leftover pre-2.1 wording (2–4 notes, 200–800 characters, "recommended title") was aligned to 3–5 notes and writing close to the 1,000-character ceiling, and the stale 1.4.1 version strings were corrected to 3.0.0.
+  **面向读者的文案跟着门禁走。** `README.md`（中英）、`site/index.html`、`site/ebc/index.html`、`site/guide/index.html`、`docs/pipeline.md`、`docs/quickstart.md`、`docs/comparison.md`、`docs/versioning.md`、`DISCLAIMER.md` 与 `examples/demo-lesson/` 都从四类检查改为三类：语气门禁卡片、步骤与命令行示例删掉，门禁数字写为合规 78 条、图片出处 7 条，`docs/pipeline.md` 重新编号为九个阶段，`tools/policy_check.py` 与 `tools/package_skill.py` 不再要求已删文件。顺手把残留的 2.1 之前口径（2–4 条、200–800 字、「推荐标题」）统一为 3–5 条、贴近 1000 字上限，并把过期的 1.4.1 版本串改为 3.0.0。
+- MAJOR-level release: a script and a rule family are removed and the CLI loses a verb; compliance stays at 78 rules and image provenance at 7. `scipop-update`'s `check_sync.py` (v1.2) drops `check_tone.py` from its linters and gate words so mirror and public audits cover the two remaining rule counts.
+  MAJOR 级发布：删了一个脚本和一族规则，CLI 少了一个动词；合规仍 78 条、图片出处 7 条。`scipop-update` 的 `check_sync.py`（v1.2）从检查器清单与门禁词里去掉 `check_tone.py`，镜像与公开文案审计只看剩下的两个规则数。
+
+
 ## [2.1.2] — 2026-12-21
 
 ### Fixed · 修复

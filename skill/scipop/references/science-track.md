@@ -1,6 +1,6 @@
 # Science track: compliance and literature citation for biology / chemistry / medicine
 
-> This track handles factual claims that can be verified or falsified against papers, courseware or lab records. It sits beside `check_post.py` (can it be published) and `check_tone.py` (does it read like a person wrote it): **this track checks whether the science holds up and is traceable to a source.**
+> This track handles factual claims that can be verified or falsified against papers, courseware or lab records. It sits beside `check_post.py` (can it be published) and `check_media.py` (does every image have an origin): **this track checks whether the science holds up and is traceable to a source.**
 
 ## 1. When to use the science track
 
@@ -214,8 +214,7 @@ Check the draft and review against these high-frequency pitfalls:
 
 | Gate | Checks | Does not check |
 |---|---|---|
-| `check_post.py` (79 rules) | Can it be published: length, structure, declarations, tags, units, format | Whether the scientific conclusion is correct |
-| `check_tone.py` (21 rules) | Does it read human: clichés, fake depth, pseudo-poetic zero-information lines | Does not change facts |
-| This track (science) | Source-backed facts, traceable literature, conflicts resolved | Does not replace compliance declarations or the tone gate |
+| `check_post.py` (78 rules) | Can it be published: length, structure, declarations, tags, units, format | Whether the scientific conclusion is correct |
+| This track (science) | Source-backed facts, traceable literature, conflicts resolved | Does not replace compliance declarations or the image-provenance gate |
 
-Report the three conclusions side by side, e.g.: `Compliance PASS · Tone 92/100 · References 12 rows (verified 10 / partial 2)`.
+Report the conclusions side by side, e.g.: `Compliance PASS · Images PASS · References 12 rows (verified 10 / partial 2)`.

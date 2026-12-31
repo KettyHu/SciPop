@@ -30,7 +30,7 @@ English:
    ```
 2. **改版本号 · Bump `VERSION`** by the magnitude in §1. `VERSION` is the single source of truth; do not hardcode another copy.
 3. **写变更记录 · Add a changelog entry** at the top of `CHANGELOG.md`: version, date, and `Added / Changed / Fixed / Unchanged` sections in Chinese and English, naming the files that moved.
-4. **同步面向用户的版本串 · Sync user-facing version strings** to match `VERSION`: `cli/scipop.py --version` (reads `VERSION`), the version number / download filename in `site/index.html`, every `scipop-skill-v*.zip` link in `README.md`, and the counts quoted next to 合规 / 语气 / 图片 in both. `python <scipop-update>/scripts/check_sync.py --stage public --offline` audits exactly these before the push.
+4. **同步面向用户的版本串 · Sync user-facing version strings** to match `VERSION`: `cli/scipop.py --version` (reads `VERSION`), the version number / download filename in `site/index.html`, every `scipop-skill-v*.zip` link in `README.md`, and the counts quoted next to 合规 / 图片 in both. `python <scipop-update>/scripts/check_sync.py --stage public --offline` audits exactly these before the push.
 5. **提交并发标签 · Commit and tag**: push `main`, then tag `vX.Y.Z` and push the tag. `release.yml` rebuilds and attaches `scipop-skill-vX.Y.Z.zip` to the release, so the download matches the tagged source.
 
 ## 3. 规则 · Rules

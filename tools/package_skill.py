@@ -59,7 +59,7 @@ def main() -> int:
         return 1
 
     names = {str(f.relative_to(SKILL)).replace("\\", "/") for f in files}
-    missing = {"SKILL.md", "scripts/check_post.py", "scripts/check_tone.py"} - names
+    missing = {"SKILL.md", "scripts/check_post.py"} - names
     if missing:
         print(f"error: package would miss {sorted(missing)}", file=sys.stderr)
         return 1

@@ -27,10 +27,10 @@
 1. **封面**：标题（本期主题）＋副标题「社媒发布包 · 公众号 + 小红书」＋主题/素材/生成日期/平台/自检结论＋团队与「内部文件，禁止外传」。
 2. **目录**：五个部分。
 3. **一、公众号发布包**：标题备选 2–3 条（≤64 字）、正文（五段式；图片位用「（图片：…）」且独占一行、上下空行；章节小标题以 `01/02/03` 编号且标题前后空行；开场方式注明四选一）、图片位清单表、作者与声明块（只写身份）、发布配套（群发通知、勾原创、时段、改动上限）；**不写摘要**。
-4. **二、小红书笔记包**：3–5 条，每条含「推荐标题＋8 风格标题表（≤20 字）＋正文（篇幅按内容定，贴近 1000 字上限）＋封面＋配图顺序＋标签 3–6＋作者与声明＋建议发布」；总包内按条列出，**另按每条笔记一份 docx + 一个配图文件夹交付**（见 `references/xiaohongshu.md` 第 12 步）。
+4. **二、小红书笔记包**：3–5 条，每条含「8 风格标题表（≤20 字）＋正文（篇幅按内容定，贴近 1000 字上限）＋封面＋配图顺序＋标签 3–6＋作者与声明＋建议发布」；总包内按条列出，**另按每条笔记一份 docx + 一个配图文件夹交付**（见 `references/xiaohongshu.md` 第 12 步）。
 5. **三、图片清单**：每条笔记封面 / 公众号重点配图，先写「实拍怎么拍」（机位、主体、动作、光线）；拍不到才写截图/自绘做法，AI 生成只作最后备选且必须注明模型。
 6. **四、发布排期**：表格，含日期/平台/内容/时间/备注；小红书每天 1 条、间隔均匀、黄金时段。
-7. **五、合规、人感与素材自检结论**：`check_post.py`（能不能发）、`check_tone.py`（像不像人写的）、`check_media.py`（有没有 AI 图 / 来源是否写清）三条命令与结果、未解决项、人工确认项、warn 保留理由。
+7. **五、合规与素材自检结论**：`check_post.py`（能不能发）、`check_media.py`（有没有 AI 图 / 来源是否写清）两条命令与结果、未解决项、人工确认项、warn 保留理由。
 8. **六、文献对照清单**（含科学主张时必交）：`reference-{主题}.xlsx` 清单表——编号、对应平台 / 标题、社媒语句、匹配论文、原文链接、原文相符句、支持方式、候选参考方向、核对状态；正文 `[R#]` 与清单一一对应；附「发布前逐条核对原文」提醒。
 
 ## 三、图片清单怎么写
@@ -60,8 +60,7 @@
 | 图片位 | ≥4 处；一条图注独占一行，上下各空一行 | ≤15 处；图注同样独占一行、上下空行 |
 | 章节 | ≥3 个小标题，均以 `01/02/03` 开头、标题前后各空一行 | 每帖 3 段以上，小标题前后各空一行 |
 | 标签 | — | 3–6 个 |
-| 其他 | 问好、实验章四要素、总结留空、结语、作者身份（不写姓名）；全文不出现任何学生姓名 | 钩子开头、互动结尾、封面建议、作者身份（不写姓名） |
-| 人感 | `check_tone.py` error 0；套话开场/大词/升华不出现 | 第一人称、短句、具体踩坑；无「生活质感」式升华 |
+| 其他 | 问好、实验章四要素、总结留空、结语、作者身份（不写姓名）；全文不出现任何学生姓名 | 钩子开头、自然收尾、封面建议、作者身份（不写姓名） |
 
 **实验总结永远留空**（「（此处留空，由负责人补充）」），任何模型不代写。
 
@@ -80,11 +79,7 @@ python scripts/check_media.py -m media/media_manifest.json --no-ai
 python scripts/check_post.py -p wechat -f wechat.md
 python scripts/check_post.py -p xhs -f xhs_notes.md --collection
 
-# 1.5 去 AI 味自检（只诊断不改写；两条报告拼成 lint.txt）
-python scripts/check_tone.py -p wechat -f wechat.md
-python scripts/check_tone.py -p xhs --dir ./小红书图文-文案
-
-# 1.6 文献核对（科学内容）：正文 [R#] 与 references.json 一致性门禁
+# 1.5 文献核对（科学内容）：正文 [R#] 与 references.json 一致性门禁
 python scripts/check_references.py -f wechat.md -r references.json
 python scripts/check_references.py -f xhs_notes.md -r references.json --strict
 # 生成 reference 对照表（.xlsx；无 openpyxl 时加 --csv）
@@ -106,7 +101,7 @@ python scripts/build_xhs_notes.py -f xhs_notes.md -o 小红书-主题 \
   --manifest media/media_manifest.json --author "任课教师" --require-media
 ```
 
-交付前五件事：`check_post.py` 的 `error` 必须为 0；`check_media.py` 的 `error` 必须为 0（图片无 AI 生成，或已逐张标注模型）；`check_tone.py` 的 `error` 必须为 0、`T-021` 清零、其余 `warn` 逐条说明留不留；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`），小红书每个文件夹里 docx 与配图张数一一对得上。
+交付前四件事：`check_post.py` 的 `error` 必须为 0、`warn` 逐条说明留不留；`check_media.py` 的 `error` 必须为 0（图片无 AI 生成，或已逐张标注模型）；含科学主张时 `check_references.py` 无 error、reference Excel 与 `references.json` 一致，且「发布前逐条核对原文」提醒已写进自检块；打开 docx 确认封面、目录、表格、图片位都正常（构建日志应为 `images N/N · missing 0`），小红书每个文件夹里 docx 与配图张数一一对得上。
 
 ## 六、Markdown 写法约束（build_content_pack.py 的解析规则）
 

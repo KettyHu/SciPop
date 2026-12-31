@@ -20,16 +20,6 @@ Run on 2026-11-28, Python 3.13, rule set v1.0.0. Numbers shift slightly when the
 
 **Read it like a teacher:** error 0 means it is legal to publish; six warnings mean it is a *thin* article — no figures, no safety section, no summary block. Which is exactly what a 220-word fixture should look like.
 
-## Tone · `tone -p wechat`
-
-```
-人感分 92/100 · 模板句密度 0.37/100 字
-结论 WARN（error 0 / warn 1 / info 1）
-```
-
-- `T-010` (info) — one em dash in 224 characters; keep it or drop it, both fine at this density.
-- One warn — the draft has few factual anchors beyond the iodine result, so the tone linter cannot confirm "specific enough"; that is a content gap, not a style defect.
-
 ## What this fixture is *not*
 
 It is not a model for a real post. A shippable article has ≥1000 characters, an image slot every 200–300 characters, an explicit safety paragraph and an empty `实验总结` block for the teacher to fill. See `skill/scipop/assets/pack-template.md`.

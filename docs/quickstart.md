@@ -14,9 +14,9 @@ python cli/scipop.py selftest
 python cli/scipop.py demo
 ```
 
-`doctor` prints the Python version, finds the skill folder, the seven scripts and any optional imports. `selftest` must end with `all green`. `demo` lints a bundled sample and exits `0` unless a gate reports an error.
+`doctor` prints the Python version, finds the skill folder, lists the scripts it ships and any optional imports. `selftest` must end with `all green`. `demo` lints a bundled sample and exits `0` unless a gate reports an error.
 
-`doctor` 打印 Python 版本，检查技能目录、七个脚本与可选依赖；`selftest` 必须以 `all green` 结束；`demo` 用内置样稿跑门禁，只要没有 error 就返回 `0`。
+`doctor` 打印 Python 版本，检查技能目录、目录里的脚本与可选依赖；`selftest` 必须以 `all green` 结束；`demo` 用内置样稿跑门禁，只要没有 error 就返回 `0`。
 
 Word building needs `python-docx` and `Pillow`. PPTX extraction needs `python-pptx`. The three gates need nothing outside the standard library.
 
@@ -74,14 +74,13 @@ An id must point at a file that already exists in `media/`. The builder embeds t
 ```bash
 python cli/scipop.py lint -p wechat -f week-12/wechat.md
 python cli/scipop.py lint -p xhs -f week-12/notes.md --collection
-python cli/scipop.py tone -p wechat -f week-12/wechat.md
-python cli/scipop.py tone -p xhs -f week-12/notes.md
+python cli/scipop.py imagecheck -m week-12/media/media_manifest.json
 python cli/scipop.py refs -f week-12/wechat.md -r week-12/references.json
 ```
 
-The third gate matches every in-text `[R#]` against the reference manifest: a resolved row needs the paper, a working link and a verbatim matching sentence; `unverified` or `conflict` rows block delivery until handled.
+The image gate reads the manifest: every picture must say where it came from, an AI-made picture must name its model and carry an 「AI 生成」 caption, and low-resolution pictures are flagged. The reference gate matches every in-text `[R#]` against the reference manifest: a resolved row needs the paper, a working link and a verbatim matching sentence; `unverified` or `conflict` rows block delivery until handled.
 
-第三道门禁把正文每个 `[R#]` 编号对照文献清单：已核对条目必须有论文、可打开链接和逐字相符的原文语句；`unverified` / `conflict` 状态在处理完之前不能交付。
+图片门禁读 manifest：每张图都要说明来源，AI 图必须写模型名并在图注标「AI 生成」，分辨率不够会提示。文献门禁把正文每个 `[R#]` 编号对照文献清单：已核对条目必须有论文、可打开链接和逐字相符的原文语句；`unverified` / `conflict` 状态在处理完之前不能交付。
 
 Read exit codes, not vibes: `0` pass, `1` warnings (judge each and record why you kept it), `2` errors (do not deliver). `--json` gives machine-readable output for a script.
 

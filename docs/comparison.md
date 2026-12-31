@@ -18,9 +18,9 @@ Strong at: zero-to-one speed, visual polish, low setup. Not their job: whether t
 
 - `hugohe3/ppt-master` (≈80k stars): documents or topics into native PowerPoint, with animation and charts.
 
-Strong at layout fidelity, native shapes, template reuse. Not their job: platform-specific copy structure, compliance, tone. It produces slides, not publishable copy.
+Strong at layout fidelity, native shapes, template reuse. Not their job: platform-specific copy structure, compliance, image provenance. It produces slides, not publishable copy.
 
-擅长版式还原、原生形状、模板复用。不负责平台文案结构、合规与人感。它产出幻灯片，不是可直接发布的文字。
+擅长版式还原、原生形状、模板复用。不负责平台文案结构、合规与图片来源。它产出幻灯片，不是可直接发布的文字。
 
 ### 3. Agent-skill collections · 技能合集
 
@@ -36,8 +36,8 @@ Strong at breadth and discovery. Not their job: owning a vertical end to end. A 
 |---|---|---|---|---|
 | Unit of work · 工作单位 | a sentence or a video | a document | a request | one class: courseware, photos, notes |
 | Fact control · 事实控制 | model memory | source layout | prompt-dependent | courseware-bound; gaps stay empty |
-| Compliance · 合规 | none | none | prompt-dependent | 75 codes, exit codes |
-| Tone · 人感 | model default | n/a | prompt-dependent | 20 codes, 0–100 score |
+| Compliance · 合规 | none | none | prompt-dependent | 78 codes, exit codes |
+| Image origin · 图片来源 | unrecorded | embedded in the file | prompt-dependent | 7 codes, manifest-checked |
 | Output · 产物 | post plus images | slides | varies | multi-section DOCX plus manifest |
 | Audit trail · 可追溯 | low | medium | low | manifest, stable codes, selftest |
 | Distribution · 分发 | web app | CLI or app | install scripts | CLI plus versioned skill release |
@@ -56,6 +56,6 @@ Strong at breadth and discovery. Not their job: owning a vertical end to end. A 
 
 ## What was not found elsewhere · 没在别处找到的组合
 
-A pipeline that (a) extracts figures from courseware with traceable IDs, (b) enforces compliance, tone and reference consistency as three separate machine gates, (c) ships one archival DOCX, and (d) distributes the same engine as both a CLI and a versioned AI skill. Any single item exists somewhere. The four together did not, as of 2026-12-01.
+A pipeline that (a) extracts figures from courseware with traceable IDs, (b) enforces compliance, image provenance and reference consistency as three separate machine gates, (c) ships one archival DOCX, and (d) distributes the same engine as both a CLI and a versioned AI skill. Any single item exists somewhere. The four together did not, as of 2026-12-01.
 
-从课件里抽图并带可追溯 ID、把合规、人感与文献一致性做成三条独立机器门禁、产出一份可归档 DOCX、同一套引擎同时以 CLI 与按版本发布的技能分发。单看每一条别处都有，四条一起没有，截至 2026-12-01。
+从课件里抽图并带可追溯 ID、把合规、图片来源与文献一致性做成三条独立机器门禁、产出一份可归档 DOCX、同一套引擎同时以 CLI 与按版本发布的技能分发。单看每一条别处都有，四条一起没有，截至 2026-12-01。

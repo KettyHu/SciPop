@@ -8,7 +8,6 @@ Usage
 -----
     python cli/scipop.py doctor
     python cli/scipop.py lint -p wechat -f article.md
-    python cli/scipop.py tone -p wechat -f article.md --json
     python cli/scipop.py media --course slides.pdf --photos ./photos --video ./clip.mp4 --out ./media
     python cli/scipop.py pack -f pack.md -o pack.docx --author "Dr. Li" --manifest media/media_manifest.json --require-media
     python cli/scipop.py article -f article.md -o article.docx
@@ -35,7 +34,6 @@ SKILL_DIR_ENV = "SCIPOP_HOME"
 # command -> script file, one-line purpose
 COMMANDS = {
     "lint": ("check_post.py", "pre-publish compliance linter (78 rules)"),
-    "tone": ("check_tone.py", "de-AI-tone linter (24 rules, diagnose only)"),
     "refs": ("check_references.py", "reference gate: draft citations vs reference manifest"),
     "pack": ("build_content_pack.py", "Markdown pack -> multi-section DOCX"),
     "article": ("build_article_docx.py", "single WeChat article -> DOCX with figures"),
@@ -145,9 +143,8 @@ def cmd_doctor() -> int:
 
 def cmd_selftest() -> int:
     rc_lint = run_script("check_post.py", ["--selftest"])
-    rc_tone = run_script("check_tone.py", ["--selftest"])
     rc_refs = run_script("check_references.py", ["--selftest"])
-    ok = rc_lint == 0 and rc_tone == 0 and rc_refs == 0
+    ok = rc_lint == 0 and rc_refs == 0
     print("\nselftest: " + ("all green" if ok else "FAILED"))
     return 0 if ok else 2
 
@@ -159,10 +156,8 @@ def cmd_demo() -> int:
         print(f"demo file: {md}\n")
         print("== compliance ==")
         rc1 = run_script("check_post.py", ["-p", "wechat", "-f", str(md)])
-        print("\n== de-AI tone ==")
-        rc2 = run_script("check_tone.py", ["-p", "wechat", "-f", str(md)])
-        print(f"\ndemo exit: compliance={rc1} tone={rc2}")
-        return 2 if max(rc1, rc2) >= 2 else 0
+        print(f"\ndemo exit: compliance={rc1}")
+        return 2 if rc1 >= 2 else 0
 
 
 def build_parser() -> argparse.ArgumentParser:

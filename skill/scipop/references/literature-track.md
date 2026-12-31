@@ -28,7 +28,7 @@ Read the draft aloud; where it trips, that is what to revise.
 - Person stays consistent; it is clear who is present and who judges (at least one "我 / 我们").
 - Speech stays natural: no phrasing a student or teacher would not actually say; slang and emoji in moderation.
 
-### 2.3 Readability red lines (aligned with `check_tone.py`)
+### 2.3 Readability red lines (writing rules)
 - No clichéd openings (随着…的发展 / 在这个…的时代 / 众所周知).
 - Grand abstract words limited (赋能 / 闭环 / 抓手 / 维度 / 底层逻辑).
 - No forced elevation at paragraph ends (未来可期 / 无限可能 / 让我们… / 意义所在).
@@ -54,7 +54,7 @@ Add only what really happened or what the author can confirm; when real details 
 - Similes must be concrete and verifiable; at most one core metaphor per paragraph.
 
 ### 3.2 Restraint on decoration
-- Decorative metaphor words are banned: 宛如 / 画卷 / 交织 / 勾勒 / 绽放 / 彰显 / 赋予 (aligned with T-007).
+- Decorative metaphor words are banned: 宛如 / 画卷 / 交织 / 勾勒 / 绽放 / 彰显 / 赋予.
 - Do not stack adjectives and synonyms; do not add sensory details that did not happen for the sake of poetry.
 - Keep the author's own voice: reference past class posts' tone; do not apply a uniform style.
 
